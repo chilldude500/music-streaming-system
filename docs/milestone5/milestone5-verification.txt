@@ -1,0 +1,12 @@
+﻿
+=== MILESTONE 5 REPLICA VERIFICATION ===
+N1: version=10, tracks=10, token=[3, 1]
+N2: version=10, tracks=10, token=[3, 1]
+N3: version=10, tracks=10, token=[3, 1]
+N4: version=10, tracks=10, token=[3, 1]
+N5: version=10, tracks=10, token=[3, 1]
+
+Replica consistency: PASS
+Transaction completeness: PASS
+RESULT: PASS
+

@@ -1,0 +1,766 @@
+﻿Reset: cleared C:\Users\Raide\Downloads\CECS327\music-streaming-system-milestone-4-coordination\logs\m5 and emptied playlists in C:\Users\Raide\Downloads\CECS327\music-streaming-system-milestone-4-coordination\data\m5
+
+====================================================================================================
+ PHASE 1: STARTUP + BULLY LEADER ELECTION
+   --> 5 node processes, each with its own Lamport clock (ports 9201-9205)
+   --> Every message carries 'msg ts'; receivers apply clock = max(local, msg ts) + 1
+   --> Expected: highest id (N5) wins the election
+====================================================================================================
+[07:39:36.735] [L=   1] [N1] NODE_START      listening on 127.0.0.1:9201
+[07:39:36.736] [L=   2] [N1] SEND            HELLO        -> N2  (msg ts=2)
+[07:39:36.736] [L=   3] [N1] SEND            HELLO        -> N3  (msg ts=3)
+[07:39:36.736] [L=   4] [N1] SEND            HELLO        -> N4  (msg ts=4)
+[07:39:36.737] [L=   5] [N1] SEND            HELLO        -> N5  (msg ts=5)
+[07:39:37.142] [L=   1] [N2] NODE_START      listening on 127.0.0.1:9202
+[07:39:37.142] [L=   2] [N2] SEND            HELLO        -> N1  (msg ts=2)
+[07:39:37.142] [L=   3] [N2] SEND            HELLO        -> N3  (msg ts=3)
+[07:39:37.143] [L=   4] [N2] SEND            HELLO        -> N4  (msg ts=4)
+[07:39:37.143] [L=   5] [N2] SEND            HELLO        -> N5  (msg ts=5)
+[07:39:37.163] [L=   6] [N1] RECV            HELLO        <- N2  (msg ts=2, clock 5 -> max(5,2)+1 = 6)
+[07:39:37.165] [L=   7] [N1] SEND            REPLICA_UPDATE -> N2  (msg ts=7) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:37.179] [L=   8] [N2] RECV            REPLICA_UPDATE <- N1  (msg ts=7, clock 5 -> max(5,7)+1 = 8)
+[07:39:37.180] [L=   9] [N2] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:37.257] [L=  10] [N2] RECV            HELLO        <- N1  (msg ts=2, clock 9 -> max(9,2)+1 = 10)
+[07:39:37.258] [L=  11] [N2] SEND            REPLICA_UPDATE -> N1  (msg ts=11) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:37.273] [L=  12] [N1] RECV            REPLICA_UPDATE <- N2  (msg ts=11, clock 7 -> max(7,11)+1 = 12)
+[07:39:37.273] [L=  13] [N1] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:37.548] [L=   1] [N3] NODE_START      listening on 127.0.0.1:9203
+[07:39:37.549] [L=   2] [N3] SEND            HELLO        -> N1  (msg ts=2)
+[07:39:37.549] [L=   3] [N3] SEND            HELLO        -> N2  (msg ts=3)
+[07:39:37.550] [L=   4] [N3] SEND            HELLO        -> N4  (msg ts=4)
+[07:39:37.550] [L=   5] [N3] SEND            HELLO        -> N5  (msg ts=5)
+[07:39:37.553] [L=  14] [N1] RECV            HELLO        <- N3  (msg ts=2, clock 13 -> max(13,2)+1 = 14)
+[07:39:37.553] [L=  12] [N2] RECV            HELLO        <- N3  (msg ts=3, clock 11 -> max(11,3)+1 = 12)
+[07:39:37.553] [L=  15] [N1] SEND            REPLICA_UPDATE -> N3  (msg ts=15) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:37.553] [L=  13] [N2] SEND            REPLICA_UPDATE -> N3  (msg ts=13) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:37.568] [L=  16] [N3] RECV            REPLICA_UPDATE <- N1  (msg ts=15, clock 5 -> max(5,15)+1 = 16)
+[07:39:37.568] [L=  17] [N3] RECV            REPLICA_UPDATE <- N2  (msg ts=13, clock 16 -> max(16,13)+1 = 17)
+[07:39:37.569] [L=  18] [N3] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:37.570] [L=  19] [N3] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:37.661] [L=  20] [N3] RECV            HELLO        <- N2  (msg ts=3, clock 19 -> max(19,3)+1 = 20)
+[07:39:37.661] [L=  21] [N3] SEND            REPLICA_UPDATE -> N2  (msg ts=21) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:37.676] [L=  22] [N2] RECV            REPLICA_UPDATE <- N3  (msg ts=21, clock 13 -> max(13,21)+1 = 22)
+[07:39:37.676] [L=  23] [N2] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:37.753] [L=  16] [N1] SEND_FAIL       HELLO -> N4 unreachable
+[07:39:37.753] [L=  17] [N1] SEND_FAIL       HELLO -> N3 unreachable
+[07:39:37.753] [L=  18] [N1] SEND_FAIL       HELLO -> N5 unreachable
+[07:39:37.754] [L=  19] [N1] JOINED          reachable peers: ['N2']; known term=0
+[07:39:37.754] [L=  20] [N1] ELECTION_START  reason: node startup; sending ELECTION to higher ids ['N2', 'N3', 'N4', 'N5']
+[07:39:37.754] [L=  21] [N1] SEND            ELECTION     -> N2  (msg ts=21)
+[07:39:37.754] [L=  22] [N1] SEND            ELECTION     -> N3  (msg ts=22)
+[07:39:37.754] [L=  23] [N1] SEND            ELECTION     -> N4  (msg ts=23)
+[07:39:37.755] [L=  24] [N1] SEND            ELECTION     -> N5  (msg ts=24)
+[07:39:37.755] [L=  24] [N2] RECV            ELECTION     <- N1  (msg ts=21, clock 23 -> max(23,21)+1 = 24)
+[07:39:37.755] [L=  23] [N3] RECV            ELECTION     <- N1  (msg ts=22, clock 21 -> max(21,22)+1 = 23)
+[07:39:37.755] [L=  25] [N2] SEND            OK           -> N1  (msg ts=25)
+[07:39:37.755] [L=  24] [N3] SEND            OK           -> N1  (msg ts=24)
+[07:39:37.755] [L=  26] [N2] ELECTION_START  reason: received ELECTION from lower node N1; sending ELECTION to higher ids ['N3', 'N4', 'N5']
+[07:39:37.755] [L=  25] [N3] ELECTION_START  reason: received ELECTION from lower node N1; sending ELECTION to higher ids ['N4', 'N5']
+[07:39:37.755] [L=  27] [N2] SEND            ELECTION     -> N3  (msg ts=27)
+[07:39:37.755] [L=  26] [N3] SEND            ELECTION     -> N4  (msg ts=26)
+[07:39:37.755] [L=  28] [N2] SEND            ELECTION     -> N4  (msg ts=28)
+[07:39:37.756] [L=  27] [N3] SEND            ELECTION     -> N5  (msg ts=27)
+[07:39:37.756] [L=  26] [N1] RECV            OK           <- N2  (msg ts=25, clock 24 -> max(24,25)+1 = 26)
+[07:39:37.756] [L=  29] [N2] SEND            ELECTION     -> N5  (msg ts=29)
+[07:39:37.756] [L=  27] [N1] RECV            OK           <- N3  (msg ts=24, clock 26 -> max(26,24)+1 = 27)
+[07:39:37.756] [L=  28] [N3] RECV            ELECTION     <- N2  (msg ts=27, clock 27 -> max(27,27)+1 = 28)
+[07:39:37.756] [L=  29] [N3] SEND            OK           -> N2  (msg ts=29)
+[07:39:37.756] [L=  30] [N2] RECV            OK           <- N3  (msg ts=29, clock 29 -> max(29,29)+1 = 30)
+[07:39:37.954] [L=   1] [N4] NODE_START      listening on 127.0.0.1:9204
+[07:39:37.954] [L=   2] [N4] SEND            HELLO        -> N1  (msg ts=2)
+[07:39:37.954] [L=   3] [N4] SEND            HELLO        -> N2  (msg ts=3)
+[07:39:37.955] [L=   4] [N4] SEND            HELLO        -> N3  (msg ts=4)
+[07:39:37.955] [L=   5] [N4] SEND            HELLO        -> N5  (msg ts=5)
+[07:39:37.958] [L=  31] [N2] RECV            HELLO        <- N4  (msg ts=3, clock 30 -> max(30,3)+1 = 31)
+[07:39:37.958] [L=  30] [N3] RECV            HELLO        <- N4  (msg ts=4, clock 29 -> max(29,4)+1 = 30)
+[07:39:37.958] [L=  28] [N1] RECV            HELLO        <- N4  (msg ts=2, clock 27 -> max(27,2)+1 = 28)
+[07:39:37.959] [L=  32] [N2] SEND            REPLICA_UPDATE -> N4  (msg ts=32) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:37.959] [L=  31] [N3] SEND            REPLICA_UPDATE -> N4  (msg ts=31) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:37.959] [L=  29] [N1] SEND            REPLICA_UPDATE -> N4  (msg ts=29) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:37.973] [L=  32] [N4] RECV            REPLICA_UPDATE <- N3  (msg ts=31, clock 5 -> max(5,31)+1 = 32)
+[07:39:37.973] [L=  33] [N4] RECV            REPLICA_UPDATE <- N1  (msg ts=29, clock 32 -> max(32,29)+1 = 33)
+[07:39:37.973] [L=  34] [N4] RECV            REPLICA_UPDATE <- N2  (msg ts=32, clock 33 -> max(33,32)+1 = 34)
+[07:39:37.974] [L=  35] [N4] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:37.974] [L=  36] [N4] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:37.974] [L=  37] [N4] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:38.067] [L=  38] [N4] RECV            HELLO        <- N3  (msg ts=4, clock 37 -> max(37,4)+1 = 38)
+[07:39:38.067] [L=  39] [N4] SEND            REPLICA_UPDATE -> N3  (msg ts=39) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:38.081] [L=  40] [N3] RECV            REPLICA_UPDATE <- N4  (msg ts=39, clock 31 -> max(31,39)+1 = 40)
+[07:39:38.082] [L=  41] [N3] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:38.159] [L=  33] [N2] SEND_FAIL       HELLO -> N5 unreachable
+[07:39:38.159] [L=  34] [N2] SEND_FAIL       HELLO -> N4 unreachable
+[07:39:38.160] [L=  35] [N2] JOINED          reachable peers: ['N1', 'N3']; known term=0
+[07:39:38.267] [L=  40] [N4] RECV            ELECTION     <- N3  (msg ts=26, clock 39 -> max(39,26)+1 = 40)
+[07:39:38.268] [L=  41] [N4] SEND            OK           -> N3  (msg ts=41)
+[07:39:38.268] [L=  42] [N4] RECV            ELECTION     <- N1  (msg ts=23, clock 41 -> max(41,23)+1 = 42)
+[07:39:38.268] [L=  43] [N4] ELECTION_START  reason: received ELECTION from lower node N3; sending ELECTION to higher ids ['N5']
+[07:39:38.268] [L=  45] [N4] RECV            ELECTION     <- N2  (msg ts=28, clock 44 -> max(44,28)+1 = 45)
+[07:39:38.268] [L=  42] [N3] RECV            OK           <- N4  (msg ts=41, clock 41 -> max(41,41)+1 = 42)
+[07:39:38.268] [L=  44] [N4] SEND            OK           -> N1  (msg ts=44)
+[07:39:38.268] [L=  46] [N4] SEND            ELECTION     -> N5  (msg ts=46)
+[07:39:38.269] [L=  47] [N4] SEND            OK           -> N2  (msg ts=47)
+[07:39:38.269] [L=  45] [N1] RECV            OK           <- N4  (msg ts=44, clock 29 -> max(29,44)+1 = 45)
+[07:39:38.269] [L=  48] [N2] RECV            OK           <- N4  (msg ts=47, clock 35 -> max(35,47)+1 = 48)
+[07:39:38.355] [L=   1] [N5] NODE_START      listening on 127.0.0.1:9205
+[07:39:38.356] [L=   2] [N5] SEND            HELLO        -> N1  (msg ts=2)
+[07:39:38.356] [L=   3] [N5] SEND            HELLO        -> N2  (msg ts=3)
+[07:39:38.357] [L=   4] [N5] SEND            HELLO        -> N3  (msg ts=4)
+[07:39:38.357] [L=   5] [N5] SEND            HELLO        -> N4  (msg ts=5)
+[07:39:38.360] [L=  48] [N4] RECV            HELLO        <- N5  (msg ts=5, clock 47 -> max(47,5)+1 = 48)
+[07:39:38.360] [L=  43] [N3] RECV            HELLO        <- N5  (msg ts=4, clock 42 -> max(42,4)+1 = 43)
+[07:39:38.360] [L=  49] [N2] RECV            HELLO        <- N5  (msg ts=3, clock 48 -> max(48,3)+1 = 49)
+[07:39:38.360] [L=  46] [N1] RECV            HELLO        <- N5  (msg ts=2, clock 45 -> max(45,2)+1 = 46)
+[07:39:38.360] [L=  44] [N3] SEND            REPLICA_UPDATE -> N5  (msg ts=44) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:38.360] [L=  49] [N4] SEND            REPLICA_UPDATE -> N5  (msg ts=49) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:38.360] [L=  50] [N2] SEND            REPLICA_UPDATE -> N5  (msg ts=50) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:38.360] [L=  47] [N1] SEND            REPLICA_UPDATE -> N5  (msg ts=47) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:38.376] [L=  45] [N5] RECV            REPLICA_UPDATE <- N3  (msg ts=44, clock 5 -> max(5,44)+1 = 45)
+[07:39:38.376] [L=  50] [N5] RECV            REPLICA_UPDATE <- N4  (msg ts=49, clock 45 -> max(45,49)+1 = 50)
+[07:39:38.376] [L=  51] [N5] RECV            REPLICA_UPDATE <- N2  (msg ts=50, clock 50 -> max(50,50)+1 = 51)
+[07:39:38.376] [L=  52] [N5] RECV            REPLICA_UPDATE <- N1  (msg ts=47, clock 51 -> max(51,47)+1 = 52)
+[07:39:38.377] [L=  53] [N5] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:38.378] [L=  54] [N5] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:38.378] [L=  55] [N5] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:38.378] [L=  56] [N5] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:38.378] [L=  57] [N5] JOINED          reachable peers: ['N1', 'N2', 'N3', 'N4']; known term=0
+[07:39:38.379] [L=  58] [N5] ELECTION_START  reason: node startup; sending ELECTION to higher ids (none)
+[07:39:38.469] [L=  59] [N5] RECV            HELLO        <- N4  (msg ts=5, clock 58 -> max(58,5)+1 = 59)
+[07:39:38.470] [L=  60] [N5] SEND            REPLICA_UPDATE -> N4  (msg ts=60) playlist={'name': 'Group Road-Trip Mix', 'version': 0, 'last_token': [0, 0], 'tracks': []}
+[07:39:38.484] [L=  61] [N4] RECV            REPLICA_UPDATE <- N5  (msg ts=60, clock 49 -> max(49,60)+1 = 61)
+[07:39:38.484] [L=  62] [N4] REPLICA_SKIPPED Rejected stale or duplicate version 0
+[07:39:38.485] [L=  63] [N4] JOINED          reachable peers: ['N1', 'N2', 'N3', 'N5']; known term=0
+[07:39:38.562] [L=  45] [N3] SEND_FAIL       HELLO -> N5 unreachable
+[07:39:38.563] [L=  46] [N3] JOINED          reachable peers: ['N1', 'N2', 'N4']; known term=0
+[07:39:38.765] [L=  48] [N1] SEND_FAIL       ELECTION -> N5 unreachable
+[07:39:38.765] [L=  47] [N3] SEND_FAIL       ELECTION -> N5 unreachable
+[07:39:38.765] [L=  51] [N2] SEND_FAIL       ELECTION -> N5 unreachable
+[07:39:38.765] [L=  49] [N1] ELECTION_WAIT   a higher node answered OK; waiting for its COORDINATOR message
+[07:39:38.765] [L=  52] [N2] ELECTION_WAIT   a higher node answered OK; waiting for its COORDINATOR message
+[07:39:38.765] [L=  48] [N3] ELECTION_WAIT   a higher node answered OK; waiting for its COORDINATOR message
+[07:39:38.782] [L=  61] [N5] RECV            ELECTION     <- N4  (msg ts=46, clock 60 -> max(60,46)+1 = 61)
+[07:39:38.782] [L=  62] [N5] SEND            OK           -> N4  (msg ts=62)
+[07:39:38.797] [L=  64] [N4] RECV            OK           <- N5  (msg ts=62, clock 63 -> max(63,62)+1 = 64)
+[07:39:38.833] [L=  65] [N4] ELECTION_WAIT   a higher node answered OK; waiting for its COORDINATOR message
+[07:39:39.183] [L=  63] [N5] LEADER_ELECTED  N5 is the coordinator (term 1); no higher node answered
+[07:39:39.183] [L=  64] [N5] SEND            COORDINATOR  -> N1  (msg ts=64) term=1
+[07:39:39.183] [L=  65] [N5] SEND            COORDINATOR  -> N2  (msg ts=65) term=1
+[07:39:39.184] [L=  66] [N5] SEND            COORDINATOR  -> N3  (msg ts=66) term=1
+[07:39:39.184] [L=  67] [N5] SEND            COORDINATOR  -> N4  (msg ts=67) term=1
+[07:39:39.184] [L=  65] [N1] RECV            COORDINATOR  <- N5  (msg ts=64, clock 49 -> max(49,64)+1 = 65)
+[07:39:39.184] [L=  66] [N1] LEADER_ACCEPTED coordinator is N5 (term 1)
+[07:39:39.184] [L=  66] [N2] RECV            COORDINATOR  <- N5  (msg ts=65, clock 52 -> max(52,65)+1 = 66)
+[07:39:39.184] [L=  67] [N2] LEADER_ACCEPTED coordinator is N5 (term 1)
+[07:39:39.184] [L=  67] [N3] RECV            COORDINATOR  <- N5  (msg ts=66, clock 48 -> max(48,66)+1 = 67)
+[07:39:39.184] [L=  68] [N3] LEADER_ACCEPTED coordinator is N5 (term 1)
+[07:39:39.204] [L=  68] [N4] RECV            COORDINATOR  <- N5  (msg ts=67, clock 65 -> max(65,67)+1 = 68)
+[07:39:39.204] [L=  69] [N4] LEADER_ACCEPTED coordinator is N5 (term 1)
+[07:39:39.205] [L=  68] [N5] RECOVERY        collecting lock state for 1.0s before granting
+
+node  state    leader  term  lamport  mutex     coordinator view
+------------------------------------------------------------------------------------------
+N1    follower N5      1     66       -         
+N2    follower N5      1     67       -         
+N3    follower N5      1     68       -         
+N4    follower N5      1     69       -         
+N5    LEADER   N5      1     68       -         lock=free; queue=[empty]; RECOVERING
+[07:39:40.255] [L=  77] [N5] RECOVERY_DONE   lock holder=none, waiting=[]; resuming grants
+
+====================================================================================================
+ PHASE 2: SHARED RESOURCE WITHOUT COORDINATION (unsafe mode)
+   --> All 5 nodes add a track to the playlist file at the same instant, no lock
+   --> Expected: CONFLICT warnings and LOST UPDATES (fewer than 5 tracks survive)
+====================================================================================================
+[07:39:40.342] [L=  78] [N5] CLIENT_CMD      user asked to add 'Echo Valley (via N5)' [UNSAFE]
+[07:39:40.342] [L=  76] [N2] CLIENT_CMD      user asked to add 'Satellite Hearts (via N2)' [UNSAFE]
+[07:39:40.342] [L=  78] [N4] CLIENT_CMD      user asked to add 'Satellite Hearts (via N4)' [UNSAFE]
+[07:39:40.342] [L=  77] [N3] CLIENT_CMD      user asked to add 'Golden Hour Loop (via N3)' [UNSAFE]
+[07:39:40.342] [L=  79] [N5] UNSAFE_MODE     skipping mutual exclusion (to show what goes wrong)
+[07:39:40.342] [L=  77] [N2] UNSAFE_MODE     skipping mutual exclusion (to show what goes wrong)
+[07:39:40.342] [L=  79] [N4] UNSAFE_MODE     skipping mutual exclusion (to show what goes wrong)
+[07:39:40.342] [L=  75] [N1] CLIENT_CMD      user asked to add 'Lo-Fi Rain (via N1)' [UNSAFE]
+[07:39:40.342] [L=  78] [N3] UNSAFE_MODE     skipping mutual exclusion (to show what goes wrong)
+[07:39:40.342] [L=  76] [N1] UNSAFE_MODE     skipping mutual exclusion (to show what goes wrong)
+[07:39:40.343] [L=  78] [N2] CS_ENTER        [unsafe] read playlist v0 (0 tracks)
+[07:39:40.343] [L=  79] [N3] CS_ENTER        [unsafe] read playlist v0 (0 tracks)
+[07:39:40.343] [L=  80] [N4] CS_ENTER        [unsafe] read playlist v0 (0 tracks)
+[07:39:40.343] [L=  77] [N1] CS_ENTER        [unsafe] read playlist v0 (0 tracks)
+[07:39:40.343] [L=  80] [N5] CS_ENTER        [unsafe] read playlist v0 (0 tracks)
+[07:39:40.948] [L=  90] [N4] CS_EXIT         [unsafe] added 'Satellite Hearts (via N4)', wrote playlist v1 (1 tracks)
+[07:39:40.949] [L=  89] [N5] CS_EXIT         [unsafe] added 'Echo Valley (via N5)', wrote playlist v1 (1 tracks)
+[07:39:40.949] [L=  84] [N2] CS_EXIT         [unsafe] added 'Satellite Hearts (via N2)', wrote playlist v1 (1 tracks)
+python : Exception in thread Thread-31 (add_track):
+At line:4 char:5
++     python -m milestone5.demo *> ".\milestone5-test-$_.txt"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Exception in th...31 (add_track)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[07:39:40.949] [L=  87] [N1] CS_EXIT         [unsafe] added 'Lo-Fi Rain (via N1)', wrote playlist v1 (1 tracks)
+Traceback (most recent call last):
+  File "C:\Users\Raide\AppData\Local\Programs\Python\Python314\Lib\threading.py", line 1082, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\Raide\AppData\Local\Programs\Python\Python314\Lib\threading.py", line 1024, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Raide\Downloads\CECS327\music-streaming-system-milestone-4-coordination\milestone5\node.py", line 537, in add_track
+    self._critical_section(title, unsafe=True, hold=hold)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Raide\Downloads\CECS327\music-streaming-system-milestone-4-coordination\milestone5\node.py", line 571, in 
+_critical_section
+    SP.write(path, data)
+    ~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\Raide\Downloads\CECS327\music-streaming-system-milestone-4-coordination\milestone5\shared_playlist.py", line 47, 
+in write
+    os.replace(tmp, path)          # atomic rename: readers never see half a file
+    ~~~~~~~~~~^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 
+'C:\\Users\\Raide\\Downloads\\CECS327\\music-streaming-system-milestone-4-coordination\\data\\m5\\unsafe_playlist.json.2340.tmp' -> 
+'C:\\Users\\Raide\\Downloads\\CECS327\\music-streaming-system-milestone-4-coordination\\data\\m5\\unsafe_playlist.json'
+
+UNSAFE playlist (no mutual exclusion): 'Group Road-Trip Mix'  version=1  tracks=1  last_token=[0, 0]
+   1. Lo-Fi Rain (via N1)                  by N1   lamport=87    token=None
+
+====================================================================================================
+ PHASE 3: CENTRALIZED MUTUAL EXCLUSION (coordinator = elected leader)
+   --> Same 5 concurrent edits, but each node must REQUEST -> GRANT -> edit -> RELEASE
+   --> Coordinator queues requests ordered by Lamport req_ts (ties -> node id)
+   --> Expected: exactly one node in CS_ENTER..CS_EXIT at a time, all 5 tracks kept
+====================================================================================================
+[07:39:43.739] [L= 110] [N3] CLIENT_CMD      user asked to add 'Lo-Fi Rain (via N3)'
+[07:39:43.739] [L= 110] [N5] CLIENT_CMD      user asked to add 'Satellite Hearts (via N5)'
+[07:39:43.739] [L= 111] [N4] CLIENT_CMD      user asked to add 'Echo Valley (via N4)'
+[07:39:43.739] [L= 108] [N1] CLIENT_CMD      user asked to add 'Neon Skyline (via N1)'
+[07:39:43.740] [L= 111] [N3] CS_REQUEST      want exclusive access to the shared playlist (req_ts=111)
+[07:39:43.740] [L= 109] [N1] CS_REQUEST      want exclusive access to the shared playlist (req_ts=109)
+[07:39:43.740] [L= 111] [N5] CS_REQUEST      want exclusive access to the shared playlist (req_ts=111)
+[07:39:43.740] [L= 112] [N4] CS_REQUEST      want exclusive access to the shared playlist (req_ts=112)
+[07:39:43.740] [L= 112] [N3] SEND            REQUEST      -> N5  (msg ts=112) req_ts=111
+[07:39:43.740] [L= 112] [N5] SEND            REQUEST      -> N5  (msg ts=112) req_ts=111
+[07:39:43.740] [L= 110] [N1] SEND            REQUEST      -> N5  (msg ts=110) req_ts=109
+[07:39:43.740] [L= 113] [N4] SEND            REQUEST      -> N5  (msg ts=113) req_ts=112
+[07:39:43.739] [L= 109] [N2] CLIENT_CMD      user asked to add 'Glass Orchard (via N2)'
+[07:39:43.740] [L= 110] [N2] CS_REQUEST      want exclusive access to the shared playlist (req_ts=110)
+[07:39:43.740] [L= 111] [N2] SEND            REQUEST      -> N5  (msg ts=111) req_ts=110
+[07:39:43.740] [L= 113] [N5] RECV            REQUEST      <- N3  (msg ts=112, clock 112 -> max(112,112)+1 = 113)
+[07:39:43.741] [L= 114] [N5] LOCK_GRANTED    granting lock to N3 (smallest req_ts=111), fencing token=[1, 1]; waiting=[]
+[07:39:43.741] [L= 115] [N5] SEND            GRANT        -> N3  (msg ts=115) token=[1, 1]
+[07:39:43.741] [L= 116] [N5] RECV            REQUEST      <- N4  (msg ts=113, clock 115 -> max(115,113)+1 = 116)
+[07:39:43.741] [L= 117] [N5] LOCK_QUEUED     N4 (req_ts=112) must wait: lock held by N3; queue=[N4(ts=112)]
+[07:39:43.741] [L= 116] [N3] RECV            GRANT        <- N5  (msg ts=115, clock 112 -> max(112,115)+1 = 116)
+[07:39:43.741] [L= 117] [N3] CS_ENTER        [safe] read playlist v0 (0 tracks), fencing token=[1, 1]
+[07:39:43.754] [L= 118] [N5] RECV            REQUEST      <- N2  (msg ts=111, clock 117 -> max(117,111)+1 = 118)
+[07:39:43.754] [L= 121] [N5] LOCK_QUEUED     N2 (req_ts=110) must wait: lock held by N3; queue=[N2(ts=110), N4(ts=112)]
+[07:39:43.754] [L= 120] [N5] RECV            REQUEST      <- N5  (msg ts=112, clock 119 -> max(119,112)+1 = 120)
+[07:39:43.755] [L= 122] [N5] LOCK_QUEUED     N5 (req_ts=111) must wait: lock held by N3; queue=[N2(ts=110), N5(ts=111), N4(ts=112)]
+[07:39:43.754] [L= 119] [N5] RECV            REQUEST      <- N1  (msg ts=110, clock 118 -> max(118,110)+1 = 119)
+[07:39:43.755] [L= 123] [N5] LOCK_QUEUED     N1 (req_ts=109) must wait: lock held by N3; queue=[N1(ts=109), N2(ts=110), N5(ts=111), N4(ts=112)]
+[07:39:44.344] [L= 129] [N3] SEND            REPLICA_UPDATE -> N1  (msg ts=129) playlist={'name': 'Group Road-Trip Mix', 'version': 1, 'last_token': [1, 1], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}]}
+[07:39:44.344] [L= 130] [N3] SEND            REPLICA_UPDATE -> N2  (msg ts=130) playlist={'name': 'Group Road-Trip Mix', 'version': 1, 'last_token': [1, 1], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}]}
+[07:39:44.344] [L= 131] [N3] SEND            REPLICA_UPDATE -> N4  (msg ts=131) playlist={'name': 'Group Road-Trip Mix', 'version': 1, 'last_token': [1, 1], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}]}
+[07:39:44.344] [L= 132] [N3] SEND            REPLICA_UPDATE -> N5  (msg ts=132) playlist={'name': 'Group Road-Trip Mix', 'version': 1, 'last_token': [1, 1], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}]}
+[07:39:44.345] [L= 131] [N2] RECV            REPLICA_UPDATE <- N3  (msg ts=130, clock 126 -> max(126,130)+1 = 131)
+[07:39:44.345] [L= 130] [N1] RECV            REPLICA_UPDATE <- N3  (msg ts=129, clock 125 -> max(125,129)+1 = 130)
+[07:39:44.345] [L= 132] [N4] RECV            REPLICA_UPDATE <- N3  (msg ts=131, clock 128 -> max(128,131)+1 = 132)
+[07:39:44.346] [L= 132] [N2] REPLICA_UPDATED Applied playlist version 1 from N3
+[07:39:44.347] [L= 131] [N1] REPLICA_UPDATED Applied playlist version 1 from N3
+[07:39:44.347] [L= 133] [N4] REPLICA_UPDATED Applied playlist version 1 from N3
+[07:39:44.367] [L= 133] [N5] RECV            REPLICA_UPDATE <- N3  (msg ts=132, clock 127 -> max(127,132)+1 = 133)
+[07:39:44.368] [L= 134] [N5] REPLICA_UPDATED Applied playlist version 1 from N3
+[07:39:44.368] [L= 133] [N3] REPLICATION     Version 1 sent to ['N1', 'N2', 'N4', 'N5']
+[07:39:44.368] [L= 128] [N3] CS_EXIT         [safe] added 'Lo-Fi Rain (via N3)', wrote playlist v1 (1 tracks)
+[07:39:44.369] [L= 134] [N3] SEND            RELEASE      -> N5  (msg ts=134) token=[1, 1]
+[07:39:44.369] [L= 135] [N5] RECV            RELEASE      <- N3  (msg ts=134, clock 134 -> max(134,134)+1 = 135)
+[07:39:44.369] [L= 136] [N5] LOCK_RELEASED   N3 released token [1, 1]; waiting=[N1(ts=109), N2(ts=110), N5(ts=111), N4(ts=112)]
+[07:39:44.369] [L= 137] [N5] LOCK_GRANTED    granting lock to N1 (smallest req_ts=109), fencing token=[1, 2]; waiting=[N2(ts=110), N5(ts=111), N4(ts=112)]
+[07:39:44.369] [L= 138] [N5] SEND            GRANT        -> N1  (msg ts=138) token=[1, 2]
+[07:39:44.383] [L= 139] [N1] RECV            GRANT        <- N5  (msg ts=138, clock 131 -> max(131,138)+1 = 139)
+[07:39:44.384] [L= 140] [N1] CS_ENTER        [safe] read playlist v1 (1 tracks), fencing token=[1, 2]
+[07:39:44.986] [L= 143] [N1] SEND            REPLICA_UPDATE -> N2  (msg ts=143) playlist={'name': 'Group Road-Trip Mix', 'version': 2, 'last_token': [1, 2], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}]}
+[07:39:44.986] [L= 144] [N1] SEND            REPLICA_UPDATE -> N3  (msg ts=144) playlist={'name': 'Group Road-Trip Mix', 'version': 2, 'last_token': [1, 2], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}]}
+[07:39:44.986] [L= 145] [N1] SEND            REPLICA_UPDATE -> N4  (msg ts=145) playlist={'name': 'Group Road-Trip Mix', 'version': 2, 'last_token': [1, 2], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}]}
+[07:39:44.986] [L= 146] [N1] SEND            REPLICA_UPDATE -> N5  (msg ts=146) playlist={'name': 'Group Road-Trip Mix', 'version': 2, 'last_token': [1, 2], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}]}
+[07:39:44.987] [L= 144] [N2] RECV            REPLICA_UPDATE <- N1  (msg ts=143, clock 141 -> max(141,143)+1 = 144)
+[07:39:44.987] [L= 145] [N3] RECV            REPLICA_UPDATE <- N1  (msg ts=144, clock 142 -> max(142,144)+1 = 145)
+[07:39:44.989] [L= 145] [N2] REPLICA_UPDATED Applied playlist version 2 from N1
+[07:39:44.989] [L= 146] [N3] REPLICA_UPDATED Applied playlist version 2 from N1
+[07:39:45.010] [L= 147] [N5] RECV            REPLICA_UPDATE <- N1  (msg ts=146, clock 142 -> max(142,146)+1 = 147)
+[07:39:45.010] [L= 146] [N4] RECV            REPLICA_UPDATE <- N1  (msg ts=145, clock 143 -> max(143,145)+1 = 146)
+[07:39:45.012] [L= 147] [N4] REPLICA_UPDATED Applied playlist version 2 from N1
+[07:39:45.012] [L= 148] [N5] REPLICA_UPDATED Applied playlist version 2 from N1
+[07:39:45.013] [L= 147] [N1] REPLICATION     Version 2 sent to ['N2', 'N3', 'N4', 'N5']
+[07:39:45.013] [L= 142] [N1] CS_EXIT         [safe] added 'Neon Skyline (via N1)', wrote playlist v2 (2 tracks)
+[07:39:45.013] [L= 148] [N1] SEND            RELEASE      -> N5  (msg ts=148) token=[1, 2]
+[07:39:45.025] [L= 153] [N5] RECV            RELEASE      <- N1  (msg ts=148, clock 152 -> max(152,148)+1 = 153)
+[07:39:45.025] [L= 154] [N5] LOCK_RELEASED   N1 released token [1, 2]; waiting=[N2(ts=110), N5(ts=111), N4(ts=112)]
+[07:39:45.025] [L= 155] [N5] LOCK_GRANTED    granting lock to N2 (smallest req_ts=110), fencing token=[1, 3]; waiting=[N5(ts=111), N4(ts=112)]
+[07:39:45.025] [L= 156] [N5] SEND            GRANT        -> N2  (msg ts=156) token=[1, 3]
+[07:39:45.026] [L= 157] [N2] RECV            GRANT        <- N5  (msg ts=156, clock 145 -> max(145,156)+1 = 157)
+[07:39:45.030] [L= 158] [N2] CS_ENTER        [safe] read playlist v2 (2 tracks), fencing token=[1, 3]
+[07:39:45.633] [L= 162] [N2] SEND            REPLICA_UPDATE -> N1  (msg ts=162) playlist={'name': 'Group Road-Trip Mix', 'version': 3, 'last_token': [1, 3], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}]}
+[07:39:45.633] [L= 163] [N2] SEND            REPLICA_UPDATE -> N3  (msg ts=163) playlist={'name': 'Group Road-Trip Mix', 'version': 3, 'last_token': [1, 3], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}]}
+[07:39:45.633] [L= 164] [N2] SEND            REPLICA_UPDATE -> N4  (msg ts=164) playlist={'name': 'Group Road-Trip Mix', 'version': 3, 'last_token': [1, 3], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}]}
+[07:39:45.633] [L= 165] [N2] SEND            REPLICA_UPDATE -> N5  (msg ts=165) playlist={'name': 'Group Road-Trip Mix', 'version': 3, 'last_token': [1, 3], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}]}
+[07:39:45.634] [L= 163] [N1] RECV            REPLICA_UPDATE <- N2  (msg ts=162, clock 158 -> max(158,162)+1 = 163)
+[07:39:45.634] [L= 164] [N3] RECV            REPLICA_UPDATE <- N2  (msg ts=163, clock 160 -> max(160,163)+1 = 164)
+[07:39:45.634] [L= 165] [N4] RECV            REPLICA_UPDATE <- N2  (msg ts=164, clock 161 -> max(161,164)+1 = 165)
+[07:39:45.634] [L= 166] [N5] RECV            REPLICA_UPDATE <- N2  (msg ts=165, clock 160 -> max(160,165)+1 = 166)
+[07:39:45.636] [L= 165] [N3] REPLICA_UPDATED Applied playlist version 3 from N2
+[07:39:45.636] [L= 164] [N1] REPLICA_UPDATED Applied playlist version 3 from N2
+[07:39:45.636] [L= 166] [N4] REPLICA_UPDATED Applied playlist version 3 from N2
+[07:39:45.636] [L= 167] [N5] REPLICA_UPDATED Applied playlist version 3 from N2
+[07:39:45.637] [L= 166] [N2] REPLICATION     Version 3 sent to ['N1', 'N3', 'N4', 'N5']
+[07:39:45.637] [L= 161] [N2] CS_EXIT         [safe] added 'Glass Orchard (via N2)', wrote playlist v3 (3 tracks)
+[07:39:45.637] [L= 167] [N2] SEND            RELEASE      -> N5  (msg ts=167) token=[1, 3]
+[07:39:45.637] [L= 168] [N5] RECV            RELEASE      <- N2  (msg ts=167, clock 167 -> max(167,167)+1 = 168)
+[07:39:45.637] [L= 169] [N5] LOCK_RELEASED   N2 released token [1, 3]; waiting=[N5(ts=111), N4(ts=112)]
+[07:39:45.637] [L= 170] [N5] LOCK_GRANTED    granting lock to N5 (smallest req_ts=111), fencing token=[1, 4]; waiting=[N4(ts=112)]
+[07:39:45.637] [L= 171] [N5] SEND            GRANT        -> N5  (msg ts=171) token=[1, 4]
+[07:39:45.637] [L= 172] [N5] RECV            GRANT        <- N5  (msg ts=171, clock 171 -> max(171,171)+1 = 172)
+[07:39:45.642] [L= 173] [N5] CS_ENTER        [safe] read playlist v3 (3 tracks), fencing token=[1, 4]
+[07:39:46.244] [L= 179] [N5] SEND            REPLICA_UPDATE -> N1  (msg ts=179) playlist={'name': 'Group Road-Trip Mix', 'version': 4, 'last_token': [1, 4], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}]}
+[07:39:46.244] [L= 180] [N5] SEND            REPLICA_UPDATE -> N2  (msg ts=180) playlist={'name': 'Group Road-Trip Mix', 'version': 4, 'last_token': [1, 4], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}]}
+[07:39:46.244] [L= 181] [N5] SEND            REPLICA_UPDATE -> N3  (msg ts=181) playlist={'name': 'Group Road-Trip Mix', 'version': 4, 'last_token': [1, 4], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}]}
+[07:39:46.244] [L= 182] [N5] SEND            REPLICA_UPDATE -> N4  (msg ts=182) playlist={'name': 'Group Road-Trip Mix', 'version': 4, 'last_token': [1, 4], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}]}
+[07:39:46.245] [L= 181] [N2] RECV            REPLICA_UPDATE <- N5  (msg ts=180, clock 176 -> max(176,180)+1 = 181)
+[07:39:46.245] [L= 180] [N1] RECV            REPLICA_UPDATE <- N5  (msg ts=179, clock 175 -> max(175,179)+1 = 180)
+[07:39:46.245] [L= 182] [N3] RECV            REPLICA_UPDATE <- N5  (msg ts=181, clock 177 -> max(177,181)+1 = 182)
+[07:39:46.247] [L= 182] [N2] REPLICA_UPDATED Applied playlist version 4 from N5
+[07:39:46.247] [L= 183] [N3] REPLICA_UPDATED Applied playlist version 4 from N5
+[07:39:46.247] [L= 181] [N1] REPLICA_UPDATED Applied playlist version 4 from N5
+[07:39:46.269] [L= 183] [N4] RECV            REPLICA_UPDATE <- N5  (msg ts=182, clock 178 -> max(178,182)+1 = 183)
+[07:39:46.271] [L= 184] [N4] REPLICA_UPDATED Applied playlist version 4 from N5
+[07:39:46.271] [L= 183] [N5] REPLICATION     Version 4 sent to ['N1', 'N2', 'N3', 'N4']
+[07:39:46.271] [L= 178] [N5] CS_EXIT         [safe] added 'Satellite Hearts (via N5)', wrote playlist v4 (4 tracks)
+[07:39:46.271] [L= 184] [N5] SEND            RELEASE      -> N5  (msg ts=184) token=[1, 4]
+[07:39:46.284] [L= 185] [N5] RECV            RELEASE      <- N5  (msg ts=184, clock 184 -> max(184,184)+1 = 185)
+[07:39:46.284] [L= 186] [N5] LOCK_RELEASED   N5 released token [1, 4]; waiting=[N4(ts=112)]
+[07:39:46.284] [L= 187] [N5] LOCK_GRANTED    granting lock to N4 (smallest req_ts=112), fencing token=[1, 5]; waiting=[]
+[07:39:46.284] [L= 188] [N5] SEND            GRANT        -> N4  (msg ts=188) token=[1, 5]
+[07:39:46.299] [L= 189] [N4] RECV            GRANT        <- N5  (msg ts=188, clock 184 -> max(184,188)+1 = 189)
+[07:39:46.304] [L= 190] [N4] CS_ENTER        [safe] read playlist v4 (4 tracks), fencing token=[1, 5]
+[07:39:46.906] [L= 195] [N4] SEND            REPLICA_UPDATE -> N1  (msg ts=195) playlist={'name': 'Group Road-Trip Mix', 'version': 5, 'last_token': [1, 5], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}]}
+[07:39:46.907] [L= 196] [N4] SEND            REPLICA_UPDATE -> N2  (msg ts=196) playlist={'name': 'Group Road-Trip Mix', 'version': 5, 'last_token': [1, 5], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}]}
+[07:39:46.907] [L= 197] [N4] SEND            REPLICA_UPDATE -> N3  (msg ts=197) playlist={'name': 'Group Road-Trip Mix', 'version': 5, 'last_token': [1, 5], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}]}
+[07:39:46.907] [L= 198] [N4] SEND            REPLICA_UPDATE -> N5  (msg ts=198) playlist={'name': 'Group Road-Trip Mix', 'version': 5, 'last_token': [1, 5], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}]}
+[07:39:46.907] [L= 199] [N5] RECV            REPLICA_UPDATE <- N4  (msg ts=198, clock 192 -> max(192,198)+1 = 199)
+[07:39:46.910] [L= 200] [N5] REPLICA_UPDATED Applied playlist version 5 from N4
+[07:39:46.920] [L= 198] [N3] RECV            REPLICA_UPDATE <- N4  (msg ts=197, clock 192 -> max(192,197)+1 = 198)
+[07:39:46.920] [L= 196] [N1] RECV            REPLICA_UPDATE <- N4  (msg ts=195, clock 190 -> max(190,195)+1 = 196)
+[07:39:46.920] [L= 197] [N2] RECV            REPLICA_UPDATE <- N4  (msg ts=196, clock 191 -> max(191,196)+1 = 197)
+[07:39:46.922] [L= 198] [N2] REPLICA_UPDATED Applied playlist version 5 from N4
+[07:39:46.922] [L= 197] [N1] REPLICA_UPDATED Applied playlist version 5 from N4
+[07:39:46.922] [L= 199] [N3] REPLICA_UPDATED Applied playlist version 5 from N4
+[07:39:46.922] [L= 199] [N4] REPLICATION     Version 5 sent to ['N1', 'N2', 'N3', 'N5']
+[07:39:46.923] [L= 194] [N4] CS_EXIT         [safe] added 'Echo Valley (via N4)', wrote playlist v5 (5 tracks)
+[07:39:46.923] [L= 200] [N4] SEND            RELEASE      -> N5  (msg ts=200) token=[1, 5]
+[07:39:46.935] [L= 201] [N5] RECV            RELEASE      <- N4  (msg ts=200, clock 200 -> max(200,200)+1 = 201)
+[07:39:46.935] [L= 202] [N5] LOCK_RELEASED   N4 released token [1, 5]; waiting=[]
+
+Shared playlist (protected): 'Group Road-Trip Mix'  version=0  tracks=0  last_token=[0, 0]
+
+====================================================================================================
+ PHASE 4: COORDINATOR FAILURE WHILE THE LOCK IS HELD
+   --> N1-N4 request the lock together (each holds it 3.5s); once a holder is granted
+   --> and the others are queued, coordinator N5 is CRASHED (no goodbye messages)
+   --> Expected: heartbeat timeout -> Bully election -> N4 leads -> recovers holder + queue
+====================================================================================================
+[07:39:48.047] [L= 211] [N3] CLIENT_CMD      user asked to add 'Satellite Hearts (via N3)'
+[07:39:48.047] [L= 212] [N4] CLIENT_CMD      user asked to add 'Velvet Freeway (via N4)'
+[07:39:48.047] [L= 209] [N1] CLIENT_CMD      user asked to add 'Static Bloom (via N1)'
+[07:39:48.047] [L= 210] [N2] CLIENT_CMD      user asked to add 'Golden Hour Loop (via N2)'
+[07:39:48.047] [L= 213] [N4] CS_REQUEST      want exclusive access to the shared playlist (req_ts=213)
+[07:39:48.047] [L= 212] [N3] CS_REQUEST      want exclusive access to the shared playlist (req_ts=212)
+[07:39:48.047] [L= 210] [N1] CS_REQUEST      want exclusive access to the shared playlist (req_ts=210)
+[07:39:48.047] [L= 213] [N3] SEND            REQUEST      -> N5  (msg ts=213) req_ts=212
+[07:39:48.047] [L= 214] [N4] SEND            REQUEST      -> N5  (msg ts=214) req_ts=213
+[07:39:48.047] [L= 211] [N2] CS_REQUEST      want exclusive access to the shared playlist (req_ts=211)
+[07:39:48.047] [L= 211] [N1] SEND            REQUEST      -> N5  (msg ts=211) req_ts=210
+[07:39:48.047] [L= 212] [N2] SEND            REQUEST      -> N5  (msg ts=212) req_ts=211
+[07:39:48.047] [L= 214] [N5] RECV            REQUEST      <- N3  (msg ts=213, clock 210 -> max(210,213)+1 = 214)
+[07:39:48.048] [L= 215] [N5] LOCK_GRANTED    granting lock to N3 (smallest req_ts=212), fencing token=[1, 6]; waiting=[]
+[07:39:48.048] [L= 216] [N5] SEND            GRANT        -> N3  (msg ts=216) token=[1, 6]
+[07:39:48.048] [L= 217] [N5] RECV            REQUEST      <- N4  (msg ts=214, clock 216 -> max(216,214)+1 = 217)
+[07:39:48.048] [L= 218] [N5] LOCK_QUEUED     N4 (req_ts=213) must wait: lock held by N3; queue=[N4(ts=213)]
+[07:39:48.048] [L= 219] [N5] RECV            REQUEST      <- N1  (msg ts=211, clock 218 -> max(218,211)+1 = 219)
+[07:39:48.048] [L= 220] [N5] LOCK_QUEUED     N1 (req_ts=210) must wait: lock held by N3; queue=[N1(ts=210), N4(ts=213)]
+[07:39:48.071] [L= 217] [N3] RECV            GRANT        <- N5  (msg ts=216, clock 213 -> max(213,216)+1 = 217)
+[07:39:48.071] [L= 221] [N5] RECV            REQUEST      <- N2  (msg ts=212, clock 220 -> max(220,212)+1 = 221)
+[07:39:48.071] [L= 222] [N5] LOCK_QUEUED     N2 (req_ts=211) must wait: lock held by N3; queue=[N1(ts=210), N2(ts=211), N4(ts=213)]
+[07:39:48.071] [L= 218] [N3] CS_ENTER        [safe] read playlist v5 (5 tracks), fencing token=[1, 6]
+
+node  state    leader  term  lamport  mutex     coordinator view
+------------------------------------------------------------------------------------------
+N1    follower N5      1     224      waiting   
+N2    follower N5      1     225      waiting   
+N3    follower N5      1     226      HOLDING   
+N4    follower N5      1     227      waiting   
+N5    LEADER   N5      1     226      -         lock=N3 token=[1, 6]; queue=[N1(ts=210), N2(ts=211), N4(ts=213)]
+
+>>> CRASHING COORDINATOR N5 NOW <<<
+
+[07:39:48.149] [L= 227] [N5] CRASH           crash requested by operator: exiting immediately (no goodbye messages)
+[07:39:49.675] [L= 226] [N2] LEADER_FAILED   no heartbeat from coordinator N5 for 1.6s -> starting election
+[07:39:49.676] [L= 227] [N2] ELECTION_START  reason: coordinator N5 failed; sending ELECTION to higher ids ['N3', 'N4', 'N5']
+[07:39:49.676] [L= 228] [N2] SEND            ELECTION     -> N3  (msg ts=228)
+[07:39:49.676] [L= 229] [N2] SEND            ELECTION     -> N4  (msg ts=229)
+[07:39:49.676] [L= 230] [N2] SEND            ELECTION     -> N5  (msg ts=230)
+[07:39:49.677] [L= 229] [N3] RECV            ELECTION     <- N2  (msg ts=228, clock 226 -> max(226,228)+1 = 229)
+[07:39:49.677] [L= 230] [N4] RECV            ELECTION     <- N2  (msg ts=229, clock 227 -> max(227,229)+1 = 230)
+[07:39:49.677] [L= 230] [N3] SEND            OK           -> N2  (msg ts=230)
+[07:39:49.677] [L= 231] [N4] SEND            OK           -> N2  (msg ts=231)
+[07:39:49.677] [L= 231] [N3] ELECTION_START  reason: received ELECTION from lower node N2; sending ELECTION to higher ids ['N4', 'N5']
+[07:39:49.677] [L= 232] [N4] ELECTION_START  reason: received ELECTION from lower node N2; sending ELECTION to higher ids ['N5']
+[07:39:49.677] [L= 233] [N4] SEND            ELECTION     -> N5  (msg ts=233)
+[07:39:49.677] [L= 232] [N3] SEND            ELECTION     -> N4  (msg ts=232)
+[07:39:49.678] [L= 233] [N3] SEND            ELECTION     -> N5  (msg ts=233)
+[07:39:49.678] [L= 231] [N2] RECV            OK           <- N3  (msg ts=230, clock 230 -> max(230,230)+1 = 231)
+[07:39:49.678] [L= 232] [N2] RECV            OK           <- N4  (msg ts=231, clock 231 -> max(231,231)+1 = 232)
+[07:39:49.701] [L= 234] [N4] RECV            ELECTION     <- N3  (msg ts=232, clock 233 -> max(233,232)+1 = 234)
+[07:39:49.702] [L= 235] [N4] SEND            OK           -> N3  (msg ts=235)
+[07:39:49.718] [L= 236] [N3] RECV            OK           <- N4  (msg ts=235, clock 233 -> max(233,235)+1 = 236)
+[07:39:49.768] [L= 225] [N1] LEADER_FAILED   no heartbeat from coordinator N5 for 1.7s -> starting election
+[07:39:49.768] [L= 226] [N1] ELECTION_START  reason: coordinator N5 failed; sending ELECTION to higher ids ['N2', 'N3', 'N4', 'N5']
+[07:39:49.768] [L= 227] [N1] SEND            ELECTION     -> N2  (msg ts=227)
+[07:39:49.768] [L= 228] [N1] SEND            ELECTION     -> N3  (msg ts=228)
+[07:39:49.769] [L= 229] [N1] SEND            ELECTION     -> N4  (msg ts=229)
+[07:39:49.769] [L= 230] [N1] SEND            ELECTION     -> N5  (msg ts=230)
+[07:39:49.769] [L= 237] [N3] RECV            ELECTION     <- N1  (msg ts=228, clock 236 -> max(236,228)+1 = 237)
+[07:39:49.769] [L= 233] [N2] RECV            ELECTION     <- N1  (msg ts=227, clock 232 -> max(232,227)+1 = 233)
+[07:39:49.769] [L= 236] [N4] RECV            ELECTION     <- N1  (msg ts=229, clock 235 -> max(235,229)+1 = 236)
+[07:39:49.769] [L= 238] [N3] SEND            OK           -> N1  (msg ts=238)
+[07:39:49.769] [L= 234] [N2] SEND            OK           -> N1  (msg ts=234)
+[07:39:49.769] [L= 237] [N4] SEND            OK           -> N1  (msg ts=237)
+[07:39:49.770] [L= 238] [N1] RECV            OK           <- N4  (msg ts=237, clock 230 -> max(230,237)+1 = 238)
+[07:39:49.779] [L= 239] [N1] RECV            OK           <- N2  (msg ts=234, clock 238 -> max(238,234)+1 = 239)
+[07:39:49.779] [L= 240] [N1] RECV            OK           <- N3  (msg ts=238, clock 239 -> max(239,238)+1 = 240)
+[07:39:50.678] [L= 235] [N2] SEND_FAIL       ELECTION -> N5 unreachable
+[07:39:50.678] [L= 238] [N4] SEND_FAIL       ELECTION -> N5 unreachable
+[07:39:50.678] [L= 239] [N3] SEND_FAIL       ELECTION -> N5 unreachable
+[07:39:50.678] [L= 236] [N2] ELECTION_WAIT   a higher node answered OK; waiting for its COORDINATOR message
+[07:39:50.678] [L= 240] [N3] ELECTION_WAIT   a higher node answered OK; waiting for its COORDINATOR message
+[07:39:50.771] [L= 241] [N1] SEND_FAIL       ELECTION -> N5 unreachable
+[07:39:50.771] [L= 242] [N1] ELECTION_WAIT   a higher node answered OK; waiting for its COORDINATOR message
+[07:39:51.482] [L= 239] [N4] LEADER_ELECTED  N4 is the coordinator (term 2); no higher node answered
+[07:39:51.483] [L= 240] [N4] SEND            COORDINATOR  -> N1  (msg ts=240) term=2
+[07:39:51.483] [L= 241] [N4] SEND            COORDINATOR  -> N2  (msg ts=241) term=2
+[07:39:51.483] [L= 242] [N4] SEND            COORDINATOR  -> N3  (msg ts=242) term=2
+[07:39:51.483] [L= 243] [N4] SEND            COORDINATOR  -> N5  (msg ts=243) term=2
+[07:39:51.484] [L= 242] [N2] RECV            COORDINATOR  <- N4  (msg ts=241, clock 236 -> max(236,241)+1 = 242)
+[07:39:51.484] [L= 243] [N1] RECV            COORDINATOR  <- N4  (msg ts=240, clock 242 -> max(242,240)+1 = 243)
+[07:39:51.484] [L= 243] [N2] LEADER_ACCEPTED coordinator is N4 (term 2)
+[07:39:51.484] [L= 244] [N1] LEADER_ACCEPTED coordinator is N4 (term 2)
+[07:39:51.505] [L= 248] [N3] RECV            COORDINATOR  <- N4  (msg ts=242, clock 247 -> max(247,242)+1 = 248)
+[07:39:51.505] [L= 249] [N3] LEADER_ACCEPTED coordinator is N4 (term 2)
+[07:39:51.505] [L= 250] [N3] SEND            STATE_REPORT -> N4  (msg ts=250) holding=True token=[1, 6]
+[07:39:51.520] [L= 248] [N4] SEND            REQUEST      -> N4  (msg ts=248) req_ts=213
+[07:39:51.520] [L= 246] [N1] SEND            REQUEST      -> N4  (msg ts=246) req_ts=210
+[07:39:51.520] [L= 251] [N4] RECV            STATE_REPORT <- N3  (msg ts=250, clock 248 -> max(248,250)+1 = 251)
+[07:39:51.520] [L= 252] [N4] RECOVERED       N3 still holds the lock (token [1, 6]); it keeps it until RELEASE
+[07:39:51.521] [L= 253] [N4] RECV            REQUEST      <- N4  (msg ts=248, clock 252 -> max(252,248)+1 = 253)
+[07:39:51.521] [L= 254] [N4] LOCK_QUEUED     N4 (req_ts=213) must wait: lock held by N3; queue=[N4(ts=213)]
+[07:39:51.536] [L= 255] [N4] RECV            REQUEST      <- N1  (msg ts=246, clock 254 -> max(254,246)+1 = 255)
+[07:39:51.536] [L= 256] [N4] LOCK_QUEUED     N1 (req_ts=210) must wait: lock held by N3; queue=[N1(ts=210), N4(ts=213)]
+[07:39:51.552] [L= 247] [N2] SEND            REQUEST      -> N4  (msg ts=247) req_ts=211
+[07:39:51.552] [L= 257] [N4] RECV            REQUEST      <- N2  (msg ts=247, clock 256 -> max(256,247)+1 = 257)
+[07:39:51.552] [L= 258] [N4] LOCK_QUEUED     N2 (req_ts=211) must wait: lock held by N3; queue=[N1(ts=210), N2(ts=211), N4(ts=213)]
+[07:39:51.574] [L= 252] [N3] SEND            REPLICA_UPDATE -> N1  (msg ts=252) playlist={'name': 'Group Road-Trip Mix', 'version': 6, 'last_token': [1, 6], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}]}
+[07:39:51.574] [L= 253] [N3] SEND            REPLICA_UPDATE -> N2  (msg ts=253) playlist={'name': 'Group Road-Trip Mix', 'version': 6, 'last_token': [1, 6], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}]}
+[07:39:51.575] [L= 254] [N3] SEND            REPLICA_UPDATE -> N4  (msg ts=254) playlist={'name': 'Group Road-Trip Mix', 'version': 6, 'last_token': [1, 6], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}]}
+[07:39:51.575] [L= 255] [N3] SEND            REPLICA_UPDATE -> N5  (msg ts=255) playlist={'name': 'Group Road-Trip Mix', 'version': 6, 'last_token': [1, 6], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}]}
+[07:39:51.575] [L= 253] [N1] RECV            REPLICA_UPDATE <- N3  (msg ts=252, clock 246 -> max(246,252)+1 = 253)
+[07:39:51.575] [L= 254] [N2] RECV            REPLICA_UPDATE <- N3  (msg ts=253, clock 247 -> max(247,253)+1 = 254)
+[07:39:51.575] [L= 259] [N4] RECV            REPLICA_UPDATE <- N3  (msg ts=254, clock 258 -> max(258,254)+1 = 259)
+[07:39:51.577] [L= 254] [N1] REPLICA_UPDATED Applied playlist version 6 from N3
+[07:39:51.577] [L= 260] [N4] REPLICA_UPDATED Applied playlist version 6 from N3
+[07:39:51.577] [L= 255] [N2] REPLICA_UPDATED Applied playlist version 6 from N3
+[07:39:52.485] [L= 261] [N4] SEND_FAIL       COORDINATOR -> N5 unreachable
+[07:39:52.486] [L= 262] [N4] RECOVERY        collecting lock state for 1.0s before granting
+[07:39:52.578] [L= 256] [N3] SEND_FAIL       REPLICA_UPDATE -> N5 unreachable
+[07:39:52.578] [L= 257] [N3] REPLICATION     Version 6 sent to ['N1', 'N2', 'N4']
+[07:39:52.578] [L= 251] [N3] CS_EXIT         [safe] added 'Satellite Hearts (via N3)', wrote playlist v6 (6 tracks)
+[07:39:52.578] [L= 258] [N3] SEND            RELEASE      -> N4  (msg ts=258) token=[1, 6]
+[07:39:52.578] [L= 263] [N4] RECV            RELEASE      <- N3  (msg ts=258, clock 262 -> max(262,258)+1 = 263)
+[07:39:52.579] [L= 264] [N4] LOCK_RELEASED   N3 released token [1, 6]; waiting=[N1(ts=210), N2(ts=211), N4(ts=213)]
+[07:39:52.579] [L= 265] [N4] LOCK_GRANTED    granting lock to N1 (smallest req_ts=210), fencing token=[2, 1]; waiting=[N2(ts=211), N4(ts=213)]
+[07:39:52.579] [L= 266] [N4] SEND            GRANT        -> N1  (msg ts=266) token=[2, 1]
+[07:39:52.593] [L= 267] [N1] RECV            GRANT        <- N4  (msg ts=266, clock 254 -> max(254,266)+1 = 267)
+[07:39:52.599] [L= 268] [N1] CS_ENTER        [safe] read playlist v6 (6 tracks), fencing token=[2, 1]
+
+node  state    leader  term  lamport  mutex     coordinator view
+------------------------------------------------------------------------------------------
+[07:39:53.536] [L= 271] [N4] RECOVERY_DONE   lock holder=N1, waiting=[N2(ts=211), N4(ts=213)]; resuming grants
+N1    follower N4      2     269      HOLDING   
+N2    follower N4      2     269      waiting   
+N3    follower N4      2     270      -         
+N4    LEADER   N4      2     270      waiting   lock=N1 token=[2, 1]; queue=[N2(ts=211), N4(ts=213)]
+N5    DOWN     
+[07:39:56.101] [L= 279] [N1] SEND            REPLICA_UPDATE -> N2  (msg ts=279) playlist={'name': 'Group Road-Trip Mix', 'version': 7, 'last_token': [2, 1], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}]}
+[07:39:56.101] [L= 280] [N1] SEND            REPLICA_UPDATE -> N3  (msg ts=280) playlist={'name': 'Group Road-Trip Mix', 'version': 7, 'last_token': [2, 1], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}]}
+[07:39:56.101] [L= 281] [N1] SEND            REPLICA_UPDATE -> N4  (msg ts=281) playlist={'name': 'Group Road-Trip Mix', 'version': 7, 'last_token': [2, 1], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}]}
+[07:39:56.102] [L= 282] [N1] SEND            REPLICA_UPDATE -> N5  (msg ts=282) playlist={'name': 'Group Road-Trip Mix', 'version': 7, 'last_token': [2, 1], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}]}
+[07:39:56.102] [L= 280] [N2] RECV            REPLICA_UPDATE <- N1  (msg ts=279, clock 278 -> max(278,279)+1 = 280)
+[07:39:56.102] [L= 281] [N3] RECV            REPLICA_UPDATE <- N1  (msg ts=280, clock 279 -> max(279,280)+1 = 281)
+[07:39:56.102] [L= 282] [N4] RECV            REPLICA_UPDATE <- N1  (msg ts=281, clock 279 -> max(279,281)+1 = 282)
+[07:39:56.105] [L= 283] [N4] REPLICA_UPDATED Applied playlist version 7 from N1
+[07:39:56.105] [L= 282] [N3] REPLICA_UPDATED Applied playlist version 7 from N1
+[07:39:56.105] [L= 281] [N2] REPLICA_UPDATED Applied playlist version 7 from N1
+[07:39:57.108] [L= 286] [N1] SEND_FAIL       REPLICA_UPDATE -> N5 unreachable
+[07:39:57.108] [L= 287] [N1] REPLICATION     Version 7 sent to ['N2', 'N3', 'N4']
+[07:39:57.108] [L= 278] [N1] CS_EXIT         [safe] added 'Static Bloom (via N1)', wrote playlist v7 (7 tracks)
+[07:39:57.108] [L= 288] [N1] SEND            RELEASE      -> N4  (msg ts=288) token=[2, 1]
+[07:39:57.109] [L= 289] [N4] RECV            RELEASE      <- N1  (msg ts=288, clock 287 -> max(287,288)+1 = 289)
+[07:39:57.109] [L= 290] [N4] LOCK_RELEASED   N1 released token [2, 1]; waiting=[N2(ts=211), N4(ts=213)]
+[07:39:57.109] [L= 291] [N4] LOCK_GRANTED    granting lock to N2 (smallest req_ts=211), fencing token=[2, 2]; waiting=[N4(ts=213)]
+[07:39:57.109] [L= 292] [N4] SEND            GRANT        -> N2  (msg ts=292) token=[2, 2]
+[07:39:57.123] [L= 293] [N2] RECV            GRANT        <- N4  (msg ts=292, clock 286 -> max(286,292)+1 = 293)
+[07:39:57.124] [L= 294] [N2] CS_ENTER        [safe] read playlist v7 (7 tracks), fencing token=[2, 2]
+[07:40:00.627] [L= 305] [N2] SEND            REPLICA_UPDATE -> N1  (msg ts=305) playlist={'name': 'Group Road-Trip Mix', 'version': 8, 'last_token': [2, 2], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}]}
+[07:40:00.628] [L= 306] [N2] SEND            REPLICA_UPDATE -> N3  (msg ts=306) playlist={'name': 'Group Road-Trip Mix', 'version': 8, 'last_token': [2, 2], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}]}
+[07:40:00.628] [L= 307] [N2] SEND            REPLICA_UPDATE -> N4  (msg ts=307) playlist={'name': 'Group Road-Trip Mix', 'version': 8, 'last_token': [2, 2], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}]}
+[07:40:00.628] [L= 308] [N2] SEND            REPLICA_UPDATE -> N5  (msg ts=308) playlist={'name': 'Group Road-Trip Mix', 'version': 8, 'last_token': [2, 2], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}]}
+[07:40:00.628] [L= 306] [N1] RECV            REPLICA_UPDATE <- N2  (msg ts=305, clock 302 -> max(302,305)+1 = 306)
+[07:40:00.628] [L= 307] [N3] RECV            REPLICA_UPDATE <- N2  (msg ts=306, clock 304 -> max(304,306)+1 = 307)
+[07:40:00.628] [L= 308] [N4] RECV            REPLICA_UPDATE <- N2  (msg ts=307, clock 304 -> max(304,307)+1 = 308)
+[07:40:00.631] [L= 309] [N4] REPLICA_UPDATED Applied playlist version 8 from N2
+[07:40:00.631] [L= 308] [N3] REPLICA_UPDATED Applied playlist version 8 from N2
+[07:40:00.631] [L= 307] [N1] REPLICA_UPDATED Applied playlist version 8 from N2
+[07:40:01.631] [L= 313] [N2] SEND_FAIL       REPLICA_UPDATE -> N5 unreachable
+[07:40:01.631] [L= 314] [N2] REPLICATION     Version 8 sent to ['N1', 'N3', 'N4']
+[07:40:01.631] [L= 304] [N2] CS_EXIT         [safe] added 'Golden Hour Loop (via N2)', wrote playlist v8 (8 tracks)
+[07:40:01.631] [L= 315] [N2] SEND            RELEASE      -> N4  (msg ts=315) token=[2, 2]
+[07:40:01.632] [L= 316] [N4] RECV            RELEASE      <- N2  (msg ts=315, clock 313 -> max(313,315)+1 = 316)
+[07:40:01.632] [L= 317] [N4] LOCK_RELEASED   N2 released token [2, 2]; waiting=[N4(ts=213)]
+[07:40:01.632] [L= 318] [N4] LOCK_GRANTED    granting lock to N4 (smallest req_ts=213), fencing token=[2, 3]; waiting=[]
+[07:40:01.632] [L= 319] [N4] SEND            GRANT        -> N4  (msg ts=319) token=[2, 3]
+[07:40:01.646] [L= 320] [N4] RECV            GRANT        <- N4  (msg ts=319, clock 319 -> max(319,319)+1 = 320)
+[07:40:01.647] [L= 321] [N4] CS_ENTER        [safe] read playlist v8 (8 tracks), fencing token=[2, 3]
+[07:40:05.150] [L= 331] [N4] SEND            REPLICA_UPDATE -> N1  (msg ts=331) playlist={'name': 'Group Road-Trip Mix', 'version': 9, 'last_token': [2, 3], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}, {'title': 'Velvet Freeway (via N4)', 'added_by': 'N4', 'lamport': 330, 'token': [2, 3], 'wall': '2026-12-07T07:40:05.148Z'}]}
+[07:40:05.150] [L= 332] [N4] SEND            REPLICA_UPDATE -> N2  (msg ts=332) playlist={'name': 'Group Road-Trip Mix', 'version': 9, 'last_token': [2, 3], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}, {'title': 'Velvet Freeway (via N4)', 'added_by': 'N4', 'lamport': 330, 'token': [2, 3], 'wall': '2026-12-07T07:40:05.148Z'}]}
+[07:40:05.150] [L= 333] [N4] SEND            REPLICA_UPDATE -> N3  (msg ts=333) playlist={'name': 'Group Road-Trip Mix', 'version': 9, 'last_token': [2, 3], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}, {'title': 'Velvet Freeway (via N4)', 'added_by': 'N4', 'lamport': 330, 'token': [2, 3], 'wall': '2026-12-07T07:40:05.148Z'}]}
+[07:40:05.151] [L= 334] [N4] SEND            REPLICA_UPDATE -> N5  (msg ts=334) playlist={'name': 'Group Road-Trip Mix', 'version': 9, 'last_token': [2, 3], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}, {'title': 'Velvet Freeway (via N4)', 'added_by': 'N4', 'lamport': 330, 'token': [2, 3], 'wall': '2026-12-07T07:40:05.148Z'}]}
+[07:40:05.151] [L= 332] [N1] RECV            REPLICA_UPDATE <- N4  (msg ts=331, clock 327 -> max(327,331)+1 = 332)
+[07:40:05.151] [L= 334] [N3] RECV            REPLICA_UPDATE <- N4  (msg ts=333, clock 329 -> max(329,333)+1 = 334)
+[07:40:05.151] [L= 333] [N2] RECV            REPLICA_UPDATE <- N4  (msg ts=332, clock 328 -> max(328,332)+1 = 333)
+[07:40:05.153] [L= 333] [N1] REPLICA_UPDATED Applied playlist version 9 from N4
+[07:40:05.153] [L= 335] [N3] REPLICA_UPDATED Applied playlist version 9 from N4
+[07:40:05.153] [L= 334] [N2] REPLICA_UPDATED Applied playlist version 9 from N4
+[07:40:06.161] [L= 339] [N4] SEND_FAIL       REPLICA_UPDATE -> N5 unreachable
+[07:40:06.161] [L= 340] [N4] REPLICATION     Version 9 sent to ['N1', 'N2', 'N3']
+[07:40:06.161] [L= 330] [N4] CS_EXIT         [safe] added 'Velvet Freeway (via N4)', wrote playlist v9 (9 tracks)
+[07:40:06.161] [L= 341] [N4] SEND            RELEASE      -> N4  (msg ts=341) token=[2, 3]
+[07:40:06.162] [L= 342] [N4] RECV            RELEASE      <- N4  (msg ts=341, clock 341 -> max(341,341)+1 = 342)
+[07:40:06.162] [L= 343] [N4] LOCK_RELEASED   N4 released token [2, 3]; waiting=[]
+
+Shared playlist (protected): 'Group Road-Trip Mix'  version=0  tracks=0  last_token=[0, 0]
+
+====================================================================================================
+ PHASE 5: OLD COORDINATOR RESTARTS (Bully: highest id takes over again)
+   --> N5 restarts, recovers its Lamport clock from its log, learns the current term,
+   --> holds an election and bullies its way back; then N1 edits through the new coordinator
+====================================================================================================
+[07:40:08.753] [L= 228] [N5] NODE_START      listening on 127.0.0.1:9205 (recovered Lamport clock 227 from stable log)
+[07:40:08.753] [L= 229] [N5] SEND            HELLO        -> N1  (msg ts=229)
+[07:40:08.754] [L= 230] [N5] SEND            HELLO        -> N2  (msg ts=230)
+[07:40:08.754] [L= 231] [N5] SEND            HELLO        -> N3  (msg ts=231)
+[07:40:08.754] [L= 232] [N5] SEND            HELLO        -> N4  (msg ts=232)
+[07:40:08.757] [L= 350] [N1] RECV            HELLO        <- N5  (msg ts=229, clock 349 -> max(349,229)+1 = 350)
+[07:40:08.757] [L= 352] [N3] RECV            HELLO        <- N5  (msg ts=231, clock 351 -> max(351,231)+1 = 352)
+[07:40:08.757] [L= 351] [N2] RECV            HELLO        <- N5  (msg ts=230, clock 350 -> max(350,230)+1 = 351)
+[07:40:08.758] [L= 352] [N4] RECV            HELLO        <- N5  (msg ts=232, clock 351 -> max(351,232)+1 = 352)
+[07:40:08.758] [L= 351] [N1] SEND            REPLICA_UPDATE -> N5  (msg ts=351) playlist={'name': 'Group Road-Trip Mix', 'version': 9, 'last_token': [2, 3], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}, {'title': 'Velvet Freeway (via N4)', 'added_by': 'N4', 'lamport': 330, 'token': [2, 3], 'wall': '2026-12-07T07:40:05.148Z'}]}
+[07:40:08.758] [L= 352] [N2] SEND            REPLICA_UPDATE -> N5  (msg ts=352) playlist={'name': 'Group Road-Trip Mix', 'version': 9, 'last_token': [2, 3], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}, {'title': 'Velvet Freeway (via N4)', 'added_by': 'N4', 'lamport': 330, 'token': [2, 3], 'wall': '2026-12-07T07:40:05.148Z'}]}
+[07:40:08.758] [L= 353] [N3] SEND            REPLICA_UPDATE -> N5  (msg ts=353) playlist={'name': 'Group Road-Trip Mix', 'version': 9, 'last_token': [2, 3], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}, {'title': 'Velvet Freeway (via N4)', 'added_by': 'N4', 'lamport': 330, 'token': [2, 3], 'wall': '2026-12-07T07:40:05.148Z'}]}
+[07:40:08.758] [L= 353] [N4] SEND            REPLICA_UPDATE -> N5  (msg ts=353) playlist={'name': 'Group Road-Trip Mix', 'version': 9, 'last_token': [2, 3], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}, {'title': 'Velvet Freeway (via N4)', 'added_by': 'N4', 'lamport': 330, 'token': [2, 3], 'wall': '2026-12-07T07:40:05.148Z'}]}
+[07:40:08.758] [L= 352] [N5] RECV            REPLICA_UPDATE <- N1  (msg ts=351, clock 232 -> max(232,351)+1 = 352)
+[07:40:08.760] [L= 353] [N5] REPLICA_UPDATED Applied playlist version 9 from N1
+[07:40:08.779] [L= 354] [N5] RECV            REPLICA_UPDATE <- N3  (msg ts=353, clock 353 -> max(353,353)+1 = 354)
+[07:40:08.779] [L= 355] [N5] RECV            REPLICA_UPDATE <- N2  (msg ts=352, clock 354 -> max(354,352)+1 = 355)
+[07:40:08.779] [L= 356] [N5] RECV            REPLICA_UPDATE <- N4  (msg ts=353, clock 355 -> max(355,353)+1 = 356)
+[07:40:08.780] [L= 357] [N5] REPLICA_SKIPPED Rejected stale or duplicate version 9
+[07:40:08.780] [L= 358] [N5] REPLICA_SKIPPED Rejected stale or duplicate version 9
+[07:40:08.781] [L= 359] [N5] REPLICA_SKIPPED Rejected stale or duplicate version 9
+[07:40:08.781] [L= 360] [N5] JOINED          reachable peers: ['N1', 'N2', 'N3', 'N4']; known term=2
+[07:40:08.781] [L= 361] [N5] ELECTION_START  reason: node startup; sending ELECTION to higher ids (none)
+[07:40:09.586] [L= 363] [N5] LEADER_ELECTED  N5 is the coordinator (term 3); no higher node answered
+[07:40:09.586] [L= 364] [N5] SEND            COORDINATOR  -> N1  (msg ts=364) term=3
+[07:40:09.586] [L= 365] [N5] SEND            COORDINATOR  -> N2  (msg ts=365) term=3
+[07:40:09.587] [L= 366] [N5] SEND            COORDINATOR  -> N3  (msg ts=366) term=3
+[07:40:09.587] [L= 367] [N5] SEND            COORDINATOR  -> N4  (msg ts=367) term=3
+[07:40:09.587] [L= 366] [N2] RECV            COORDINATOR  <- N5  (msg ts=365, clock 356 -> max(356,365)+1 = 366)
+[07:40:09.587] [L= 365] [N1] RECV            COORDINATOR  <- N5  (msg ts=364, clock 355 -> max(355,364)+1 = 365)
+[07:40:09.587] [L= 367] [N2] LEADER_ACCEPTED coordinator is N5 (term 3)
+[07:40:09.587] [L= 366] [N1] LEADER_ACCEPTED coordinator is N5 (term 3)
+[07:40:09.603] [L= 367] [N3] RECV            COORDINATOR  <- N5  (msg ts=366, clock 357 -> max(357,366)+1 = 367)
+[07:40:09.603] [L= 368] [N4] RECV            COORDINATOR  <- N5  (msg ts=367, clock 357 -> max(357,367)+1 = 368)
+[07:40:09.604] [L= 368] [N3] LEADER_ACCEPTED coordinator is N5 (term 3)
+[07:40:09.604] [L= 369] [N4] LEADER_ACCEPTED coordinator is N5 (term 3)
+[07:40:09.604] [L= 368] [N5] RECOVERY        collecting lock state for 1.0s before granting
+
+node  state    leader  term  lamport  mutex     coordinator view
+------------------------------------------------------------------------------------------
+N1    follower N5      3     370      -         
+N2    follower N5      3     371      -         
+N3    follower N5      3     372      -         
+N4    follower N5      3     373      -         
+N5    LEADER   N5      3     372      -         lock=free; queue=[empty]; RECOVERING
+[07:40:10.211] [L= 371] [N1] CLIENT_CMD      user asked to add 'Encore (after N5 returned)'
+[07:40:10.211] [L= 372] [N1] CS_REQUEST      want exclusive access to the shared playlist (req_ts=372)
+[07:40:10.211] [L= 373] [N1] SEND            REQUEST      -> N5  (msg ts=373) req_ts=372
+[07:40:10.212] [L= 374] [N5] RECV            REQUEST      <- N1  (msg ts=373, clock 372 -> max(372,373)+1 = 374)
+[07:40:10.212] [L= 375] [N5] LOCK_QUEUED     N1 (req_ts=372) must wait: recovering lock state; queue=[N1(ts=372)]
+[07:40:10.655] [L= 380] [N5] RECOVERY_DONE   lock holder=none, waiting=[N1(ts=372)]; resuming grants
+[07:40:10.655] [L= 381] [N5] LOCK_GRANTED    granting lock to N1 (smallest req_ts=372), fencing token=[3, 1]; waiting=[]
+[07:40:10.655] [L= 382] [N5] SEND            GRANT        -> N1  (msg ts=382) token=[3, 1]
+[07:40:10.677] [L= 383] [N1] RECV            GRANT        <- N5  (msg ts=382, clock 377 -> max(377,382)+1 = 383)
+[07:40:10.677] [L= 384] [N1] CS_ENTER        [safe] read playlist v9 (9 tracks), fencing token=[3, 1]
+[07:40:11.279] [L= 387] [N1] SEND            REPLICA_UPDATE -> N2  (msg ts=387) playlist={'name': 'Group Road-Trip Mix', 'version': 10, 'last_token': [3, 1], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}, {'title': 'Velvet Freeway (via N4)', 'added_by': 'N4', 'lamport': 330, 'token': [2, 3], 'wall': '2026-12-07T07:40:05.148Z'}, {'title': 'Encore (after N5 returned)', 'added_by': 'N1', 'lamport': 386, 'token': [3, 1], 'wall': '2026-12-07T07:40:11.278Z'}]}
+[07:40:11.280] [L= 388] [N1] SEND            REPLICA_UPDATE -> N3  (msg ts=388) playlist={'name': 'Group Road-Trip Mix', 'version': 10, 'last_token': [3, 1], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}, {'title': 'Velvet Freeway (via N4)', 'added_by': 'N4', 'lamport': 330, 'token': [2, 3], 'wall': '2026-12-07T07:40:05.148Z'}, {'title': 'Encore (after N5 returned)', 'added_by': 'N1', 'lamport': 386, 'token': [3, 1], 'wall': '2026-12-07T07:40:11.278Z'}]}
+[07:40:11.280] [L= 389] [N1] SEND            REPLICA_UPDATE -> N4  (msg ts=389) playlist={'name': 'Group Road-Trip Mix', 'version': 10, 'last_token': [3, 1], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}, {'title': 'Velvet Freeway (via N4)', 'added_by': 'N4', 'lamport': 330, 'token': [2, 3], 'wall': '2026-12-07T07:40:05.148Z'}, {'title': 'Encore (after N5 returned)', 'added_by': 'N1', 'lamport': 386, 'token': [3, 1], 'wall': '2026-12-07T07:40:11.278Z'}]}
+[07:40:11.280] [L= 390] [N1] SEND            REPLICA_UPDATE -> N5  (msg ts=390) playlist={'name': 'Group Road-Trip Mix', 'version': 10, 'last_token': [3, 1], 'tracks': [{'title': 'Lo-Fi Rain (via N3)', 'added_by': 'N3', 'lamport': 128, 'token': [1, 1], 'wall': '2026-12-07T07:39:44.342Z'}, {'title': 'Neon Skyline (via N1)', 'added_by': 'N1', 'lamport': 142, 'token': [1, 2], 'wall': '2026-12-07T07:39:44.984Z'}, {'title': 'Glass Orchard (via N2)', 'added_by': 'N2', 'lamport': 161, 'token': [1, 3], 'wall': '2026-12-07T07:39:45.631Z'}, {'title': 'Satellite Hearts (via N5)', 'added_by': 'N5', 'lamport': 178, 'token': [1, 4], 'wall': '2026-12-07T07:39:46.242Z'}, {'title': 'Echo Valley (via N4)', 'added_by': 'N4', 'lamport': 194, 'token': [1, 5], 'wall': '2026-12-07T07:39:46.905Z'}, {'title': 'Satellite Hearts (via N3)', 'added_by': 'N3', 'lamport': 251, 'token': [1, 6], 'wall': '2026-12-07T07:39:51.572Z'}, {'title': 'Static Bloom (via N1)', 'added_by': 'N1', 'lamport': 278, 'token': [2, 1], 'wall': '2026-12-07T07:39:56.099Z'}, {'title': 'Golden Hour Loop (via N2)', 'added_by': 'N2', 'lamport': 304, 'token': [2, 2], 'wall': '2026-12-07T07:40:00.625Z'}, {'title': 'Velvet Freeway (via N4)', 'added_by': 'N4', 'lamport': 330, 'token': [2, 3], 'wall': '2026-12-07T07:40:05.148Z'}, {'title': 'Encore (after N5 returned)', 'added_by': 'N1', 'lamport': 386, 'token': [3, 1], 'wall': '2026-12-07T07:40:11.278Z'}]}
+[07:40:11.280] [L= 389] [N3] RECV            REPLICA_UPDATE <- N1  (msg ts=388, clock 386 -> max(386,388)+1 = 389)
+[07:40:11.281] [L= 390] [N4] RECV            REPLICA_UPDATE <- N1  (msg ts=389, clock 387 -> max(387,389)+1 = 390)
+[07:40:11.282] [L= 390] [N3] REPLICA_UPDATED Applied playlist version 10 from N1
+[07:40:11.282] [L= 391] [N4] REPLICA_UPDATED Applied playlist version 10 from N1
+[07:40:11.301] [L= 391] [N5] RECV            REPLICA_UPDATE <- N1  (msg ts=390, clock 386 -> max(386,390)+1 = 391)
+[07:40:11.301] [L= 388] [N2] RECV            REPLICA_UPDATE <- N1  (msg ts=387, clock 385 -> max(385,387)+1 = 388)
+[07:40:11.303] [L= 392] [N5] REPLICA_UPDATED Applied playlist version 10 from N1
+[07:40:11.303] [L= 389] [N2] REPLICA_UPDATED Applied playlist version 10 from N1
+[07:40:11.303] [L= 391] [N1] REPLICATION     Version 10 sent to ['N2', 'N3', 'N4', 'N5']
+[07:40:11.303] [L= 386] [N1] CS_EXIT         [safe] added 'Encore (after N5 returned)', wrote playlist v10 (10 tracks)
+[07:40:11.303] [L= 392] [N1] SEND            RELEASE      -> N5  (msg ts=392) token=[3, 1]
+[07:40:11.316] [L= 393] [N5] RECV            RELEASE      <- N1  (msg ts=392, clock 392 -> max(392,392)+1 = 393)
+[07:40:11.316] [L= 394] [N5] LOCK_RELEASED   N1 released token [3, 1]; waiting=[]
+
+====================================================================================================
+ PHASE 6: EVENT ORDERING - all node logs merged in (Lamport, node id) order
+   --> Key coordination events only; full history: python3 -m milestone5.merge_logs
+====================================================================================================
+   #      L  node  wall clock    event            detail
+--------------------------------------------------------------------------------------------------------------
+   1      1  N1    07:39:36.735  NODE_START       listening on 127.0.0.1:9201
+   2      1  N2    07:39:37.142  NODE_START       listening on 127.0.0.1:9202
+   3      1  N3    07:39:37.548  NODE_START       listening on 127.0.0.1:9203
+   4      1  N4    07:39:37.954  NODE_START       listening on 127.0.0.1:9204
+   5      1  N5    07:39:38.355  NODE_START       listening on 127.0.0.1:9205
+  46     20  N1    07:39:37.754  ELECTION_START   reason: node startup; sending ELECTION to higher ids ['N2', 'N3', 'N4', 'N5']
+  59     25  N3    07:39:37.755  ELECTION_START   reason: received ELECTION from lower node N1; sending ELECTION to higher ids ['N4', 'N5']
+  61     26  N2    07:39:37.755  ELECTION_START   reason: received ELECTION from lower node N1; sending ELECTION to higher ids ['N3', 'N4', 'N5']
+  95     43  N4    07:39:38.268  ELECTION_START   reason: received ELECTION from lower node N3; sending ELECTION to higher ids ['N5']
+ 126     58  N5    07:39:38.379  ELECTION_START   reason: node startup; sending ELECTION to higher ids (none)
+ 134     63  N5    07:39:39.183  LEADER_ELECTED   N5 is the coordinator (term 1); no higher node answered
+ 140     66  N1    07:39:39.184  LEADER_ACCEPTED  coordinator is N5 (term 1)
+ 143     67  N2    07:39:39.184  LEADER_ACCEPTED  coordinator is N5 (term 1)
+ 146     68  N3    07:39:39.184  LEADER_ACCEPTED  coordinator is N5 (term 1)
+ 148     68  N5    07:39:39.205  RECOVERY         collecting lock state for 1.0s before granting
+ 149     69  N4    07:39:39.204  LEADER_ACCEPTED  coordinator is N5 (term 1)
+ 151     76  N1    07:39:40.342  UNSAFE_MODE      skipping mutual exclusion (to show what goes wrong)
+ 153     77  N1    07:39:40.343  CS_ENTER         [unsafe] read playlist v0 (0 tracks)
+ 154     77  N2    07:39:40.342  UNSAFE_MODE      skipping mutual exclusion (to show what goes wrong)
+ 156     77  N5    07:39:40.255  RECOVERY_DONE    lock holder=none, waiting=[]; resuming grants
+ 157     78  N2    07:39:40.343  CS_ENTER         [unsafe] read playlist v0 (0 tracks)
+ 158     78  N3    07:39:40.342  UNSAFE_MODE      skipping mutual exclusion (to show what goes wrong)
+ 161     79  N3    07:39:40.343  CS_ENTER         [unsafe] read playlist v0 (0 tracks)
+ 162     79  N4    07:39:40.342  UNSAFE_MODE      skipping mutual exclusion (to show what goes wrong)
+ 163     79  N5    07:39:40.342  UNSAFE_MODE      skipping mutual exclusion (to show what goes wrong)
+ 164     80  N4    07:39:40.343  CS_ENTER         [unsafe] read playlist v0 (0 tracks)
+ 165     80  N5    07:39:40.343  CS_ENTER         [unsafe] read playlist v0 (0 tracks)
+ 166     84  N2    07:39:40.949  CS_EXIT          [unsafe] added 'Satellite Hearts (via N2)', wrote playlist v1 (1 tracks)
+ 167     87  N1    07:39:40.949  CS_EXIT          [unsafe] added 'Lo-Fi Rain (via N1)', wrote playlist v1 (1 tracks)
+ 168     89  N5    07:39:40.949  CS_EXIT          [unsafe] added 'Echo Valley (via N5)', wrote playlist v1 (1 tracks)
+ 169     90  N4    07:39:40.948  CS_EXIT          [unsafe] added 'Satellite Hearts (via N4)', wrote playlist v1 (1 tracks)
+ 171    109  N1    07:39:43.740  CS_REQUEST       want exclusive access to the shared playlist (req_ts=109)
+ 174    110  N2    07:39:43.740  CS_REQUEST       want exclusive access to the shared playlist (req_ts=110)
+ 178    111  N3    07:39:43.740  CS_REQUEST       want exclusive access to the shared playlist (req_ts=111)
+ 180    111  N5    07:39:43.740  CS_REQUEST       want exclusive access to the shared playlist (req_ts=111)
+ 182    112  N4    07:39:43.740  CS_REQUEST       want exclusive access to the shared playlist (req_ts=112)
+ 186    114  N5    07:39:43.741  LOCK_GRANTED     granting lock to N3 (smallest req_ts=111), fencing token=[1, 1]; waiting=[]
+ 190    117  N3    07:39:43.741  CS_ENTER         [safe] read playlist v0 (0 tracks), fencing token=[1, 1]
+ 191    117  N5    07:39:43.741  LOCK_QUEUED      N4 (req_ts=112) must wait: lock held by N3; queue=[N4(ts=112)]
+ 195    121  N5    07:39:43.754  LOCK_QUEUED      N2 (req_ts=110) must wait: lock held by N3; queue=[N2(ts=110), N4(ts=112)]
+ 196    122  N5    07:39:43.755  LOCK_QUEUED      N5 (req_ts=111) must wait: lock held by N3; queue=[N2(ts=110), N5(ts=111), N4(ts=112)]
+ 197    123  N5    07:39:43.755  LOCK_QUEUED      N1 (req_ts=109) must wait: lock held by N3; queue=[N1(ts=109), N2(ts=110), N5(ts=111), N4(ts=112)]
+ 198    128  N3    07:39:44.368  CS_EXIT          [safe] added 'Lo-Fi Rain (via N3)', wrote playlist v1 (1 tracks)
+ 214    136  N5    07:39:44.369  LOCK_RELEASED    N3 released token [1, 1]; waiting=[N1(ts=109), N2(ts=110), N5(ts=111), N4(ts=112)]
+ 215    137  N5    07:39:44.369  LOCK_GRANTED     granting lock to N1 (smallest req_ts=109), fencing token=[1, 2]; waiting=[N2(ts=110), N5(ts=111), N4(ts=112)]
+ 218    140  N1    07:39:44.384  CS_ENTER         [safe] read playlist v1 (1 tracks), fencing token=[1, 2]
+ 219    142  N1    07:39:45.013  CS_EXIT          [safe] added 'Neon Skyline (via N1)', wrote playlist v2 (2 tracks)
+ 235    154  N5    07:39:45.025  LOCK_RELEASED    N1 released token [1, 2]; waiting=[N2(ts=110), N5(ts=111), N4(ts=112)]
+ 236    155  N5    07:39:45.025  LOCK_GRANTED     granting lock to N2 (smallest req_ts=110), fencing token=[1, 3]; waiting=[N5(ts=111), N4(ts=112)]
+ 239    158  N2    07:39:45.030  CS_ENTER         [safe] read playlist v2 (2 tracks), fencing token=[1, 3]
+ 240    161  N2    07:39:45.637  CS_EXIT          [safe] added 'Glass Orchard (via N2)', wrote playlist v3 (3 tracks)
+ 256    169  N5    07:39:45.637  LOCK_RELEASED    N2 released token [1, 3]; waiting=[N5(ts=111), N4(ts=112)]
+ 257    170  N5    07:39:45.637  LOCK_GRANTED     granting lock to N5 (smallest req_ts=111), fencing token=[1, 4]; waiting=[N4(ts=112)]
+ 260    173  N5    07:39:45.642  CS_ENTER         [safe] read playlist v3 (3 tracks), fencing token=[1, 4]
+ 261    178  N5    07:39:46.271  CS_EXIT          [safe] added 'Satellite Hearts (via N5)', wrote playlist v4 (4 tracks)
+ 277    186  N5    07:39:46.284  LOCK_RELEASED    N5 released token [1, 4]; waiting=[N4(ts=112)]
+ 278    187  N5    07:39:46.284  LOCK_GRANTED     granting lock to N4 (smallest req_ts=112), fencing token=[1, 5]; waiting=[]
+ 281    190  N4    07:39:46.304  CS_ENTER         [safe] read playlist v4 (4 tracks), fencing token=[1, 5]
+ 282    194  N4    07:39:46.923  CS_EXIT          [safe] added 'Echo Valley (via N4)', wrote playlist v5 (5 tracks)
+ 298    202  N5    07:39:46.935  LOCK_RELEASED    N4 released token [1, 5]; waiting=[]
+ 300    210  N1    07:39:48.047  CS_REQUEST       want exclusive access to the shared playlist (req_ts=210)
+ 303    211  N2    07:39:48.047  CS_REQUEST       want exclusive access to the shared playlist (req_ts=211)
+ 306    212  N3    07:39:48.047  CS_REQUEST       want exclusive access to the shared playlist (req_ts=212)
+ 309    213  N4    07:39:48.047  CS_REQUEST       want exclusive access to the shared playlist (req_ts=213)
+ 312    215  N5    07:39:48.048  LOCK_GRANTED     granting lock to N3 (smallest req_ts=212), fencing token=[1, 6]; waiting=[]
+ 316    218  N3    07:39:48.071  CS_ENTER         [safe] read playlist v5 (5 tracks), fencing token=[1, 6]
+ 317    218  N5    07:39:48.048  LOCK_QUEUED      N4 (req_ts=213) must wait: lock held by N3; queue=[N4(ts=213)]
+ 319    220  N5    07:39:48.048  LOCK_QUEUED      N1 (req_ts=210) must wait: lock held by N3; queue=[N1(ts=210), N4(ts=213)]
+ 321    222  N5    07:39:48.071  LOCK_QUEUED      N2 (req_ts=211) must wait: lock held by N3; queue=[N1(ts=210), N2(ts=211), N4(ts=213)]
+ 322    225  N1    07:39:49.768  LEADER_FAILED    no heartbeat from coordinator N5 for 1.7s -> starting election
+ 323    226  N1    07:39:49.768  ELECTION_START   reason: coordinator N5 failed; sending ELECTION to higher ids ['N2', 'N3', 'N4', 'N5']
+ 324    226  N2    07:39:49.675  LEADER_FAILED    no heartbeat from coordinator N5 for 1.6s -> starting election
+ 326    227  N2    07:39:49.676  ELECTION_START   reason: coordinator N5 failed; sending ELECTION to higher ids ['N3', 'N4', 'N5']
+ 327    227  N5    07:39:48.149  CRASH            crash requested by operator: exiting immediately (no goodbye messages)
+ 330    228  N5    07:40:08.753  NODE_START       listening on 127.0.0.1:9205 (recovered Lamport clock 227 from stable log)
+ 341    231  N3    07:39:49.677  ELECTION_START   reason: received ELECTION from lower node N2; sending ELECTION to higher ids ['N4', 'N5']
+ 346    232  N4    07:39:49.677  ELECTION_START   reason: received ELECTION from lower node N2; sending ELECTION to higher ids ['N5']
+ 365    239  N4    07:39:51.482  LEADER_ELECTED   N4 is the coordinator (term 2); no higher node answered
+ 375    243  N2    07:39:51.484  LEADER_ACCEPTED  coordinator is N4 (term 2)
+ 377    244  N1    07:39:51.484  LEADER_ACCEPTED  coordinator is N4 (term 2)
+ 382    249  N3    07:39:51.505  LEADER_ACCEPTED  coordinator is N4 (term 2)
+ 384    251  N3    07:39:52.578  CS_EXIT          [safe] added 'Satellite Hearts (via N3)', wrote playlist v6 (6 tracks)
+ 387    252  N4    07:39:51.520  RECOVERED        N3 still holds the lock (token [1, 6]); it keeps it until RELEASE
+ 394    254  N4    07:39:51.521  LOCK_QUEUED      N4 (req_ts=213) must wait: lock held by N3; queue=[N4(ts=213)]
+ 399    256  N4    07:39:51.536  LOCK_QUEUED      N1 (req_ts=210) must wait: lock held by N3; queue=[N1(ts=210), N4(ts=213)]
+ 403    258  N4    07:39:51.552  LOCK_QUEUED      N2 (req_ts=211) must wait: lock held by N3; queue=[N1(ts=210), N2(ts=211), N4(ts=213)]
+ 407    262  N4    07:39:52.486  RECOVERY         collecting lock state for 1.0s before granting
+ 409    264  N4    07:39:52.579  LOCK_RELEASED    N3 released token [1, 6]; waiting=[N1(ts=210), N2(ts=211), N4(ts=213)]
+ 410    265  N4    07:39:52.579  LOCK_GRANTED     granting lock to N1 (smallest req_ts=210), fencing token=[2, 1]; waiting=[N2(ts=211), N4(ts=213)]
+ 413    268  N1    07:39:52.599  CS_ENTER         [safe] read playlist v6 (6 tracks), fencing token=[2, 1]
+ 414    271  N4    07:39:53.536  RECOVERY_DONE    lock holder=N1, waiting=[N2(ts=211), N4(ts=213)]; resuming grants
+ 415    278  N1    07:39:57.108  CS_EXIT          [safe] added 'Static Bloom (via N1)', wrote playlist v7 (7 tracks)
+ 430    290  N4    07:39:57.109  LOCK_RELEASED    N1 released token [2, 1]; waiting=[N2(ts=211), N4(ts=213)]
+ 431    291  N4    07:39:57.109  LOCK_GRANTED     granting lock to N2 (smallest req_ts=211), fencing token=[2, 2]; waiting=[N4(ts=213)]
+ 434    294  N2    07:39:57.124  CS_ENTER         [safe] read playlist v7 (7 tracks), fencing token=[2, 2]
+ 435    304  N2    07:40:01.631  CS_EXIT          [safe] added 'Golden Hour Loop (via N2)', wrote playlist v8 (8 tracks)
+ 450    317  N4    07:40:01.632  LOCK_RELEASED    N2 released token [2, 2]; waiting=[N4(ts=213)]
+ 451    318  N4    07:40:01.632  LOCK_GRANTED     granting lock to N4 (smallest req_ts=213), fencing token=[2, 3]; waiting=[]
+ 454    321  N4    07:40:01.647  CS_ENTER         [safe] read playlist v8 (8 tracks), fencing token=[2, 3]
+ 455    330  N4    07:40:06.161  CS_EXIT          [safe] added 'Velvet Freeway (via N4)', wrote playlist v9 (9 tracks)
+ 470    343  N4    07:40:06.162  LOCK_RELEASED    N4 released token [2, 3]; waiting=[]
+ 488    361  N5    07:40:08.781  ELECTION_START   reason: node startup; sending ELECTION to higher ids (none)
+ 489    363  N5    07:40:09.586  LEADER_ELECTED   N5 is the coordinator (term 3); no higher node answered
+ 493    366  N1    07:40:09.587  LEADER_ACCEPTED  coordinator is N5 (term 3)
+ 496    367  N2    07:40:09.587  LEADER_ACCEPTED  coordinator is N5 (term 3)
+ 499    368  N3    07:40:09.604  LEADER_ACCEPTED  coordinator is N5 (term 3)
+ 501    368  N5    07:40:09.604  RECOVERY         collecting lock state for 1.0s before granting
+ 502    369  N4    07:40:09.604  LEADER_ACCEPTED  coordinator is N5 (term 3)
+ 504    372  N1    07:40:10.211  CS_REQUEST       want exclusive access to the shared playlist (req_ts=372)
+ 507    375  N5    07:40:10.212  LOCK_QUEUED      N1 (req_ts=372) must wait: recovering lock state; queue=[N1(ts=372)]
+ 508    380  N5    07:40:10.655  RECOVERY_DONE    lock holder=none, waiting=[N1(ts=372)]; resuming grants
+ 509    381  N5    07:40:10.655  LOCK_GRANTED     granting lock to N1 (smallest req_ts=372), fencing token=[3, 1]; waiting=[]
+ 512    384  N1    07:40:10.677  CS_ENTER         [safe] read playlist v9 (9 tracks), fencing token=[3, 1]
+ 513    386  N1    07:40:11.303  CS_EXIT          [safe] added 'Encore (after N5 returned)', wrote playlist v10 (10 tracks)
+ 529    394  N5    07:40:11.316  LOCK_RELEASED    N1 released token [3, 1]; waiting=[]
+
+Shared playlist (protected): 'Group Road-Trip Mix'  version=0  tracks=0  last_token=[0, 0]
+
+=== VERIFICATION ===
+[causality]   143/143 send->receive pairs satisfy L(send) < L(receive)
+[mutex:safe]  10 critical sections, 0 real-time overlaps, 0 Lamport-order interleavings
+[mutex:unsafe] 5 critical sections, 4 real-time overlaps, 4 Lamport-order interleavings
+[playlist]    10 committed writes, 10 tracks in file, version=10, tokens increasing: True
+[unsafe file] 4 writes completed but only 1 tracks survived -> 3 LOST UPDATES without coordination
+RESULT: PASS - no conflicting operations in protected mode
+

@@ -265,3 +265,90 @@ python3 -m milestone4.merge_logs --key --verify    # ordered events + checks
 python -m pytest tests/test_milestone4.py -v
 ```
 The tests cover the Lamport rules, fencing tokens, Bully election, serialized writes, unsafe-mode lost updates, coordinator crash, recovery and leader return, and lock-holder crash.
+
+---
+
+## Milestone 5: Replication, Consistency, Transactions, and Fault Tolerance
+
+### Replication
+
+Each of the five distributed nodes maintains an independent
+JSON playlist replica under data/m5/N1 through data/m5/N5.
+
+Playlist updates are propagated between nodes using TCP
+REPLICA_UPDATE messages.
+
+### Consistency Model
+
+The system uses coordinator-controlled writes with eventual
+replica consistency. Mutual exclusion prevents concurrent
+protected playlist modifications. Version numbers and fencing
+tokens reject stale or duplicate replica updates.
+
+### Transactions
+
+A protected playlist update consists of:
+
+1. Request exclusive access from the coordinator.
+2. Receive a lock and fencing token.
+3. Read and validate the local playlist.
+4. Add the requested track and increment the version.
+5. Atomically replace the local playlist file.
+6. Broadcast the updated playlist to peers.
+7. Release the coordinator lock.
+
+### Fault Detection and Recovery
+
+Nodes monitor coordinator heartbeats. When the coordinator
+fails, the Bully election algorithm selects a replacement.
+
+Surviving nodes continue processing playlist updates.
+A restarting node broadcasts HELLO and receives playlist
+snapshots from surviving peers to recover missing updates.
+
+### Requirements
+
+- Python 3.9 or newer
+- Python standard library
+- Available TCP ports 9201 through 9205
+
+Tested using Python 3.14.5 on Windows.
+
+### Running Milestone 5
+
+From the repository root:
+
+    python -m milestone5.demo
+
+Verify replica consistency:
+
+    python -m milestone5.verify_replicas
+
+Inspect distributed event logs:
+
+    python -m milestone5.merge_logs
+
+### Test Results
+
+Four consecutive replica verification tests passed.
+
+- Five consistent playlist replicas
+- Ten playlist updates preserved per test
+- Zero lost updates in the tested protected operations
+- Successful coordinator failure detection
+- Successful coordinator replacement
+- Successful replica recovery after restart
+
+### Limitations
+
+The system is tested using separate processes on one
+physical machine. Replication uses full playlist snapshots.
+
+The implementation does not provide distributed consensus,
+strict ACID transactions, or guaranteed consistency during
+arbitrary network partitions or simultaneous node failures.
+
+Future improvements include stronger replication
+acknowledgments, retry mechanisms, distributed transaction
+protocols, and deployment across multiple physical machines.
+
